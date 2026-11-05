@@ -54,6 +54,20 @@
         .room-panel-header { padding: calc(20px + var(--safe-top)) 18px 20px; font-weight: 700; font-size: 18px; letter-spacing: -0.3px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); }
         .room-panel-header span { background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .profile-mini { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); cursor: pointer; }
+        .country-flag { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; font-size: 16px; line-height: 1; background: var(--bg-card); border: 1px solid var(--border-color); }
+        .country-flag.large { width: 28px; height: 28px; font-size: 19px; }
+        .profile-country-age { display:flex; align-items:center; gap:8px; color:var(--text-secondary); font-size:12px; margin-top:3px; }
+        .profile-details { display:flex; align-items:center; gap:9px; color:var(--text-secondary); font-size:13px; margin:8px 0 12px; }
+        .onboarding-overlay { display:none; position:fixed; inset:0; z-index:100000; background:rgba(2,6,23,.94); backdrop-filter:blur(10px); align-items:center; justify-content:center; padding:18px; }
+        .onboarding-overlay.show { display:flex; }
+        .onboarding-card { width:min(100%,460px); max-height:92vh; overflow:auto; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border-color); border-radius:22px; padding:26px; box-shadow:0 30px 90px rgba(0,0,0,.55); }
+        .onboarding-card h2 { font-size:23px; margin-bottom:8px; }
+        .onboarding-card p { color:var(--text-secondary); font-size:13px; line-height:1.55; margin-bottom:18px; }
+        .onboarding-field { display:flex; flex-direction:column; gap:7px; margin:14px 0; text-align:left; }
+        .onboarding-field label { font-size:13px; font-weight:700; }
+        .onboarding-field select,.onboarding-field input { width:100%; padding:13px 14px; border:1px solid var(--border-color); border-radius:12px; background:var(--bg-input); color:var(--text-primary); font-size:15px; outline:none; }
+        .onboarding-error { min-height:20px; color:#f87171; font-size:12px; margin:8px 0; }
+        .onboarding-note { font-size:11px !important; margin:12px 0 0 !important; }
         .profile-pic { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); cursor: pointer; transition: var(--transition); }
         .profile-pic:hover { transform: scale(1.05); }
         .profile-info { flex: 1; min-width: 0; }
@@ -519,8 +533,8 @@
         .profile-panel .pp-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); cursor: pointer; }
         .profile-panel .pp-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
         .profile-panel .pp-field label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
-        .profile-panel .pp-field input, .profile-panel .pp-field textarea { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-primary); outline: none; font-size: 16px; transition: var(--transition); font-family: inherit; }
-        .profile-panel .pp-field input:focus, .profile-panel .pp-field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .profile-panel .pp-field input, .profile-panel .pp-field select, .profile-panel .pp-field textarea { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-primary); outline: none; font-size: 16px; transition: var(--transition); font-family: inherit; }
+        .profile-panel .pp-field input:focus, .profile-panel .pp-field select:focus, .profile-panel .pp-field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
         .profile-panel .pp-field textarea { resize: vertical; min-height: 60px; }
         .profile-panel .pp-actions { display: flex; gap: 8px; margin-top: 16px; }
         .profile-panel .pp-actions .btn { flex: 1; }
@@ -647,6 +661,24 @@
 </head>
 <body>
 
+    <div class="onboarding-overlay" id="profileOnboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+        <div class="onboarding-card">
+            <h2 id="onboardingTitle">🌍 Cengo profilini tamamla</h2>
+            <p>Devam etmek için doğum tarihini ve yaşadığın ülkeyi seçmelisin. Bu bilgiler profilinde yaş ve ülke bayrağı olarak gösterilir.</p>
+            <div class="onboarding-field">
+                <label for="onboardingCountry">🌐 Ülke (zorunlu)</label>
+                <select id="onboardingCountry" required><option value="">Ülke seç...</option></select>
+            </div>
+            <div class="onboarding-field">
+                <label for="onboardingBirthDate">🎂 Doğum tarihi (zorunlu)</label>
+                <input id="onboardingBirthDate" type="date" min="1900-01-01" required>
+            </div>
+            <div class="onboarding-error" id="onboardingError" aria-live="polite"></div>
+            <button class="btn" id="onboardingSaveBtn" style="width:100%;padding:13px;" onclick="saveProfileOnboarding()">Kaydet ve devam et</button>
+            <p class="onboarding-note">Not: Doğum tarihi kullanıcı beyanıdır; bu form resmî kimlik veya bağımsız yaş doğrulaması yapmaz. Doğum tarihi özel profil verisi olarak saklanır; diğer kullanıcılara yalnızca hesaplanan yaş gösterilir.</p>
+        </div>
+    </div>
+
     <!-- ===== TEKNOFULL OVERLAY ===== -->
     <div class="teknofull-overlay" id="teknofullOverlay">
         <img src="cengo.jpg" class="teknofull-icon" alt="cengO" onerror="this.style.display='none'; this.parentElement.textContent='⭐'">
@@ -657,7 +689,7 @@
         <div class="cengo-about-card">
             <div class="cengo-about-title">🚀 cengO'yu Tanıyın</div>
             <div class="cengo-about-desc">
-                <strong>cengO Chat v5.5</strong>, modern ve güvenli bir sohbet platformudur.<br><br>
+                <strong>cengO Chat v5.6</strong>, modern ve güvenli bir sohbet platformudur.<br><br>
                 <strong>👨‍💻 Tasarımcı:</strong> burak_msz<br>
                 <strong>🌐 Web Sitesi:</strong> burak-code.github.io/msz/<br>
                 <strong>📸 Instagram:</strong> @burak_msz<br><br>
@@ -680,8 +712,9 @@
     <div class="entry-modal" id="entryModal">
         <div class="entry-modal-card">
             <button class="close-btn" onclick="closeEntryModalDirect()">✕</button>
-            <div class="modal-title">🚀 cengO Chat v5.5</div>
+            <div class="modal-title">🚀 cengO Chat v5.6</div>
             <div class="modal-sub"><strong>@burak_msz</strong> tarafından yapılmıştır.<br>Sol taraftan web sitesine ve Instagram'a ulaşabilirsiniz.</div>
+            <div class="modal-sub"><strong>!DİKKAT!</strong><br> BU GERÇEK BİR SOSYAL MEDYA DEĞİLDİR. SADECE DENEME!</div>
             
             <div class="modal-divider"></div>
 
@@ -722,7 +755,7 @@
             <div class="modal-footer">
                 <button class="btn enter-btn" onclick="enterChat()">🚀 Sohbete Başla</button>
             </div>
-            <div class="small-note">cengO v5.5 • Firebase bağlantılı sohbet</div>
+            <div class="small-note">cengO v5.6 • Firebase bağlantılı sohbet</div>
         </div>
     </div>
 
@@ -756,7 +789,7 @@
                     </div>
                 </div>
             </div>
-            <div class="version-badge" onclick="document.getElementById('cengoAboutOverlay').classList.add('show')">v5.5</div>
+            <div class="version-badge" onclick="document.getElementById('cengoAboutOverlay').classList.add('show')">v5.6</div>
         </div>
 
         <div class="overlay-backdrop" id="overlayBackdrop" onclick="closeSidebar()"></div>
@@ -771,6 +804,7 @@
                 <img src="" id="myProfilePic" class="profile-pic" title="Profilini düzenle">
                 <div class="profile-info">
                     <div class="name" id="sidebarUsername">Kullanıcı</div>
+                    <div class="profile-country-age"><span class="country-flag" id="sidebarCountryFlag" title="Ülke seçilmedi">🌐</span><span id="sidebarAge">Yaş belirtilmedi</span></div>
                     <div class="badge level-badge" id="levelBadge">⭐ Seviye 1</div>
                     <div class="xp-bar-container"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
                     <div class="xp-label"><span id="xpCurrent">0</span><span id="xpMax">20</span></div>
@@ -950,6 +984,7 @@
         </div>
         <div class="pm-body">
             <div class="pm-name" id="pmName">Kullanıcı</div>
+            <div class="profile-details" id="pmCountryAge"><span class="country-flag large">🌐</span><span>Ülke belirtilmedi · Yaş belirtilmedi</span></div>
             <div class="pm-tags" id="pmTags"></div>
             <div class="pm-bio" id="pmBio">Henüz biyografi eklenmemiş.</div>
             <div class="pm-stats">
@@ -984,6 +1019,7 @@
             <input type="file" id="ppInputPanel" accept="image/*" style="display:none" onchange="changeProfilePicFromPanel(this)">
             <img src="" id="profilePanelAvatar" class="pp-avatar" onclick="document.getElementById('ppInputPanel').click()" title="PP değiştir">
         </div>
+        <div class="profile-details" style="justify-content:center;margin-top:12px;"><span class="country-flag large" id="profilePanelCountryFlag">🌐</span><span id="profilePanelCountryAge">Ülke · Yaş</span></div>
         <div class="pp-stats" id="profilePanelStats">
             <div class="pp-stat"><div class="value" id="ppMsgCount">0</div><div class="label">Mesaj</div></div>
             <div class="pp-stat"><div class="value" id="ppLevel">1</div><div class="label">Seviye</div></div>
@@ -992,6 +1028,17 @@
         <div class="pp-field">
             <label>👤 Kullanıcı Adı</label>
             <input type="text" id="profileUsernameInput" placeholder="Kullanıcı adı..." maxlength="20">
+        </div>
+        <div class="pp-field">
+            <label>🌍 Ülke</label>
+            <select id="profileCountryInput" aria-label="Ülke seç">
+                <option value="">Ülke seç...</option>
+            </select>
+        </div>
+        <div class="pp-field">
+            <label>🎂 Doğum Tarihi</label>
+            <input type="date" id="profileBirthDateInput" max="">
+            <small style="display:block;color:var(--text-secondary);font-size:11px;margin-top:5px;">Profilinde yalnızca yaşın görünür; doğum tarihin gizli tutulur.</small>
         </div>
         <div class="pp-field">
             <label>📝 Biyografi</label>
@@ -1078,6 +1125,29 @@
       window.cengoFirebase = {
         ready,
         get uid(){ return auth.currentUser?.uid || null; },
+        async getMyProfile(){
+          const user = await ready;
+          const [pubSnap, privateSnap] = await Promise.all([
+            get(ref(database, `users/${user.uid}/public`)),
+            get(ref(database, `users/${user.uid}/private`))
+          ]);
+          return { publicProfile: pubSnap.exists() ? pubSnap.val() : null, privateProfile: privateSnap.exists() ? privateSnap.val() : null };
+        },
+        async getPublicProfile(uid){
+          await ready;
+          const snap = await get(ref(database, `users/${uid}/public`));
+          return snap.exists() ? snap.val() : null;
+        },
+        async saveMyProfile(profile){
+          const user = await ready;
+          const updates = {};
+          updates[`users/${user.uid}/private/birthDate`] = profile.birthDate;
+          updates[`users/${user.uid}/private/updatedAt`] = Date.now();
+          updates[`users/${user.uid}/public/countryCode`] = profile.countryCode;
+          updates[`users/${user.uid}/public/age`] = profile.age;
+          updates[`users/${user.uid}/public/updatedAt`] = Date.now();
+          await update(ref(database), updates);
+        },
         encodeRoom,
         async listRooms(){
           await ready;
@@ -1346,6 +1416,102 @@
         if (!dataLoaded) return;
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(saveAllDataImmediate, 400);
+    }
+
+    // ============================================================
+    // ===== ÜLKE / DOĞUM TARİHİ PROFİLİ =====
+    // ============================================================
+    const COUNTRY_CODES = ['AD', 'AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AW', 'AX', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BL', 'BM', 'BN', 'BO', 'BQ', 'BR', 'BS', 'BT', 'BV', 'BW', 'BY', 'BZ', 'CA', 'CC', 'CD', 'CF', 'CG', 'CH', 'CI', 'CK', 'CL', 'CM', 'CN', 'CO', 'CR', 'CU', 'CV', 'CW', 'CX', 'CY', 'CZ', 'DE', 'DJ', 'DK', 'DM', 'DO', 'DZ', 'EC', 'EE', 'EG', 'EH', 'ER', 'ES', 'ET', 'FI', 'FJ', 'FK', 'FM', 'FO', 'FR', 'GA', 'GB', 'GD', 'GE', 'GF', 'GG', 'GH', 'GI', 'GL', 'GM', 'GN', 'GP', 'GQ', 'GR', 'GS', 'GT', 'GU', 'GW', 'GY', 'HK', 'HM', 'HN', 'HR', 'HT', 'HU', 'ID', 'IE', 'IM', 'IN', 'IO', 'IQ', 'IR', 'IS', 'IT', 'JE', 'JM', 'JO', 'JP', 'KE', 'KG', 'KH', 'KI', 'KM', 'KN', 'KP', 'KR', 'KW', 'KY', 'KZ', 'LA', 'LB', 'LC', 'LI', 'LK', 'LR', 'LS', 'LT', 'LU', 'LV', 'LY', 'MA', 'MC', 'MD', 'ME', 'MF', 'MG', 'MH', 'MK', 'ML', 'MM', 'MN', 'MO', 'MP', 'MQ', 'MR', 'MS', 'MT', 'MU', 'MV', 'MW', 'MX', 'MY', 'MZ', 'NA', 'NC', 'NE', 'NF', 'NG', 'NI', 'NL', 'NO', 'NP', 'NR', 'NU', 'NZ', 'OM', 'PA', 'PE', 'PF', 'PG', 'PH', 'PK', 'PL', 'PM', 'PN', 'PR', 'PS', 'PT', 'PW', 'PY', 'QA', 'RE', 'RO', 'RS', 'RU', 'RW', 'SA', 'SB', 'SC', 'SD', 'SE', 'SG', 'SH', 'SI', 'SJ', 'SK', 'SL', 'SM', 'SN', 'SO', 'SR', 'SS', 'ST', 'SV', 'SX', 'SY', 'SZ', 'TC', 'TD', 'TF', 'TG', 'TH', 'TJ', 'TK', 'TL', 'TM', 'TN', 'TO', 'TR', 'TT', 'TV', 'TW', 'TZ', 'UA', 'UG', 'UM', 'US', 'UY', 'UZ', 'VA', 'VC', 'VE', 'VG', 'VI', 'VN', 'VU', 'WF', 'WS', 'YE', 'YT', 'ZA', 'ZM', 'ZW'];
+    const countryNames = new Intl.DisplayNames(['tr'], { type: 'region' });
+    const COUNTRY_OPTIONS = COUNTRY_CODES.map(code => ({ code, name: countryNames.of(code) || code }))
+        .sort((a,b) => a.name.localeCompare(b.name, 'tr'));
+    let profileCountryCode = '';
+    let profileBirthDate = '';
+    let profileAge = null;
+    let profileGateReady = false;
+    function countryFlag(code) {
+        if (!code || !/^[A-Z]{2}$/.test(code)) return '🌐';
+        return String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0)));
+    }
+    function calculateAge(dateString) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString || '')) return null;
+        const [y,m,d] = dateString.split('-').map(Number);
+        const today = new Date();
+        let age = today.getFullYear() - y;
+        if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) age--;
+        const parsed = new Date(y, m-1, d);
+        if (y < 1900 || parsed.getFullYear() !== y || parsed.getMonth() !== m-1 || parsed.getDate() !== d || age < 0) return null;
+        return age;
+    }
+    function populateCountrySelect() {
+        ['onboardingCountry', 'profileCountryInput'].forEach(id => {
+            const select = document.getElementById(id);
+            if (!select || select.dataset.populated === 'true') return;
+            COUNTRY_OPTIONS.forEach(({code,name}) => {
+                const option = document.createElement('option');
+                option.value = code;
+                option.textContent = `${countryFlag(code)} ${name}`;
+                select.appendChild(option);
+            });
+            select.dataset.populated = 'true';
+        });
+        const birthInput = document.getElementById('profileBirthDateInput');
+        if (birthInput) birthInput.max = new Date().toISOString().slice(0, 10);
+    }
+    function renderMyCountryAge() {
+        const flag = document.getElementById('sidebarCountryFlag');
+        const age = document.getElementById('sidebarAge');
+        if (flag) { flag.textContent = countryFlag(profileCountryCode); flag.title = profileCountryCode ? (countryNames.of(profileCountryCode) || profileCountryCode) : 'Ülke seçilmedi'; }
+        if (age) age.textContent = Number.isInteger(profileAge) ? `${profileAge} yaş` : 'Yaş belirtilmedi';
+    }
+    async function ensureProfileOnboarding() {
+        populateCountrySelect();
+        let cloud = null;
+        try { cloud = await window.cengoFirebase.getMyProfile(); }
+        catch (e) { console.error('Profil bilgisi okunamadı:', e); }
+        const pub = cloud?.publicProfile || {};
+        const priv = cloud?.privateProfile || {};
+        profileCountryCode = COUNTRY_CODES.includes(pub.countryCode) ? pub.countryCode : (COUNTRY_CODES.includes(userData.countryCode) ? userData.countryCode : '');
+        profileBirthDate = priv.birthDate || userData.birthDate || '';
+        profileAge = calculateAge(profileBirthDate);
+        if (!profileCountryCode || !profileBirthDate || profileAge === null || profileAge < 18) {
+            const overlay = document.getElementById('profileOnboarding');
+            document.getElementById('onboardingCountry').value = profileCountryCode;
+            document.getElementById('onboardingBirthDate').value = profileBirthDate;
+            document.getElementById('onboardingError').textContent = profileAge !== null && profileAge < 18 ? 'Cengo şu anda yalnızca 18 yaş ve üzeri kullanıcılar için açıktır.' : '';
+            overlay.classList.add('show');
+            profileGateReady = false;
+            return false;
+        }
+        // Yaş her girişte yeniden hesaplanır; doğum tarihi istemci tarafında yerel veriye kopyalanmaz.
+        if (pub.age !== profileAge) await window.cengoFirebase.saveMyProfile({birthDate: profileBirthDate, countryCode: profileCountryCode, age: profileAge});
+        userData.countryCode = profileCountryCode;
+        profileGateReady = true;
+        renderMyCountryAge();
+        return true;
+    }
+    async function saveProfileOnboarding() {
+        const countryCode = document.getElementById('onboardingCountry').value;
+        const birthDate = document.getElementById('onboardingBirthDate').value;
+        const error = document.getElementById('onboardingError');
+        const age = calculateAge(birthDate);
+        if (!countryCode || !COUNTRY_CODES.includes(countryCode)) { error.textContent = 'Lütfen listeden bir ülke seç.'; return; }
+        if (!age || age < 18) { error.textContent = 'Cengo kullanmak için 18 yaşını doldurmuş olmalısın.'; return; }
+        const btn = document.getElementById('onboardingSaveBtn');
+        btn.disabled = true; btn.textContent = 'Kaydediliyor...'; error.textContent = '';
+        try {
+            await window.cengoFirebase.saveMyProfile({birthDate, countryCode, age});
+            profileCountryCode = countryCode; profileBirthDate = birthDate; profileAge = age;
+            userData.countryCode = countryCode; saveAllData();
+            profileGateReady = true;
+            document.getElementById('profileOnboarding').classList.remove('show');
+            renderMyCountryAge();
+            showToast('✅ Ülke ve doğum tarihi kaydedildi.');
+            // Başlangıç akışı onboarding nedeniyle durdurulduysa uygulamayı tam başlatmak için yenile.
+            window.location.reload();
+        } catch (e) {
+            console.error(e); error.textContent = 'Kaydedilemedi. Firebase veritabanı kurallarını kontrol et.';
+        } finally { btn.disabled = false; btn.textContent = 'Kaydet ve devam et'; }
     }
 
     // ============================================================
@@ -1634,6 +1800,7 @@
         isAdmin = false;
         document.getElementById("myProfilePic").src = myProfileData;
         document.getElementById("sidebarUsername").innerText = username;
+        renderMyCountryAge();
         document.getElementById("userInfo").innerHTML = "👤 " + escapeHtml(username) + ' <span style="font-size:10px;cursor:pointer;" onclick="toggleSound()">' + (soundEnabled ? "🔊" : "🔇") + '</span>';
         document.getElementById("userColorPicker").value = userBubbleColor;
         document.getElementById("ownerTag").style.display = isOwner ? 'inline' : 'none';
@@ -1767,29 +1934,66 @@
     // ===== PROFİL (KENDİ) =====
     // ============================================================
     function openMyProfile() {
+        populateCountrySelect();
         document.getElementById('profilePanelAvatar').src = myProfileData;
+        document.getElementById('profilePanelCountryFlag').textContent = countryFlag(profileCountryCode);
+        document.getElementById('profilePanelCountryAge').textContent = `${profileCountryCode ? (countryNames.of(profileCountryCode) || profileCountryCode) : 'Ülke belirtilmedi'} · ${Number.isInteger(profileAge) ? profileAge + ' yaş' : 'Yaş belirtilmedi'}`;
         document.getElementById('profileUsernameInput').value = username;
         document.getElementById('profileBioInput').value = userData.bio || '';
+        document.getElementById('profileCountryInput').value = profileCountryCode || '';
+        document.getElementById('profileBirthDateInput').value = profileBirthDate || '';
         const s = getStats(USER_ID);
+        document.getElementById('profilePanelStats').setAttribute('data-country-age', `${countryFlag(profileCountryCode)} ${profileAge ?? '—'}`);
         document.getElementById('ppMsgCount').textContent = s.messages;
         document.getElementById('ppLevel').textContent = s.level;
         document.getElementById('ppXp').textContent = s.xp;
         document.getElementById('profilePanel').classList.add('show');
     }
     function closeProfilePanel() { document.getElementById('profilePanel').classList.remove('show'); }
-    function saveProfile() {
+    async function saveProfile() {
         const newName = document.getElementById('profileUsernameInput').value.trim();
         const newBio = document.getElementById('profileBioInput').value.trim();
-        if (newName) {
-            username = censorProfanity(newName).substring(0, 20);
-            userData.username = username;
-            if (username === OWNER_NAME) { isOwner = true; isAdmin = true; }
+        const countryCode = document.getElementById('profileCountryInput').value;
+        const birthDate = document.getElementById('profileBirthDateInput').value;
+        const age = calculateAge(birthDate);
+
+        if (!countryCode || !COUNTRY_CODES.includes(countryCode)) {
+            showToast('⚠️ Lütfen geçerli bir ülke seç.');
+            return;
         }
-        userData.bio = censorProfanity(newBio);
-        saveAllData();
-        initializeUserData();
-        closeProfilePanel();
-        showToast('✅ Profil güncellendi!');
+        if (age === null || age < 18) {
+            showToast('⚠️ Cengo kullanmak için geçerli bir doğum tarihiyle 18 yaşını doldurmuş olmalısın.');
+            return;
+        }
+
+        const saveButton = document.querySelector('#profilePanel .pp-actions .btn');
+        if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Kaydediliyor...'; }
+        try {
+            // Ülke ve doğum tarihi Firebase'de ayrı public/private alanlarda tutulur.
+            await window.cengoFirebase.saveMyProfile({ birthDate, countryCode, age });
+            profileCountryCode = countryCode;
+            profileBirthDate = birthDate;
+            profileAge = age;
+            userData.countryCode = countryCode;
+            if (newName) {
+                username = censorProfanity(newName).substring(0, 20);
+                userData.username = username;
+                if (username === OWNER_NAME) { isOwner = true; isAdmin = true; }
+            }
+            userData.bio = censorProfanity(newBio);
+            saveAllData();
+            initializeUserData();
+            renderMyCountryAge();
+            document.getElementById('profilePanelCountryFlag').textContent = countryFlag(profileCountryCode);
+            document.getElementById('profilePanelCountryAge').textContent = `${countryNames.of(profileCountryCode) || profileCountryCode} · ${profileAge} yaş`;
+            closeProfilePanel();
+            showToast('✅ Profil, ülke ve doğum tarihi güncellendi!');
+        } catch (e) {
+            console.error('Profil kaydedilemedi:', e);
+            showToast('❌ Kaydedilemedi. İnternet bağlantını ve Firebase kurallarını kontrol et.');
+        } finally {
+            if (saveButton) { saveButton.disabled = false; saveButton.textContent = '💾 Kaydet'; }
+        }
     }
     function changeProfilePic(input) {
         if (input.files && input.files[0]) {
@@ -1819,7 +2023,7 @@
     // ============================================================
     // ===== BAŞKA KULLANICI PROFİLİ =====
     // ============================================================
-    function openUserProfile(userId) {
+    async function openUserProfile(userId) {
         if (!userId) return;
         if (userId === USER_ID) { openMyProfile(); return; }
         currentProfileUserId = userId;
@@ -1837,7 +2041,9 @@
                         bans: found.stats?.bans || 0,
                         username: found.gonderen || 'Kullanıcı',
                         profilePic: found.pp || 'https://www.w3schools.com/howto/img_avatar.png',
-                        bio: found.stats?.bio || ''
+                        bio: found.stats?.bio || '',
+                        countryCode: found.stats?.countryCode || '',
+                        age: Number.isInteger(found.stats?.age) ? found.stats.age : null
                     };
                     userData.stats[userId] = s;
                     saveAllData();
@@ -1852,16 +2058,24 @@
                 messages: 0, xp: 0, level: 1, bans: 0,
                 username: p.username || 'Kullanıcı',
                 profilePic: p.profilePic || 'https://www.w3schools.com/howto/img_avatar.png',
-                bio: ''
+                bio: '',
+                countryCode: p.countryCode || '',
+                age: Number.isInteger(p.age) ? p.age : null
             };
             userData.stats[userId] = s;
             saveAllData();
         }
 
         if (!s) { showToast('❓ Kullanıcı bilgisi bulunamadı!'); return; }
+        try {
+            const publicProfile = await window.cengoFirebase.getPublicProfile(userId);
+            if (publicProfile) s = { ...s, countryCode: publicProfile.countryCode || s.countryCode || '', age: Number.isInteger(publicProfile.age) ? publicProfile.age : s.age };
+        } catch (e) { console.warn('Kullanıcı profil bilgisi alınamadı:', e); }
 
         document.getElementById('pmAvatar').src = s.profilePic || 'https://www.w3schools.com/howto/img_avatar.png';
         document.getElementById('pmName').textContent = s.username || 'Kullanıcı';
+        const countryName = s.countryCode ? (countryNames.of(s.countryCode) || s.countryCode) : 'Ülke belirtilmedi';
+        document.getElementById('pmCountryAge').innerHTML = `<span class="country-flag large" title="${escapeHtml(countryName)}">${countryFlag(s.countryCode)}</span><span>${escapeHtml(countryName)} · ${Number.isInteger(s.age) ? `${s.age} yaş` : 'Yaş belirtilmedi'}</span>`;
         document.getElementById('pmMsgCount').textContent = s.messages || 0;
         document.getElementById('pmLevel').textContent = s.level || 1;
         document.getElementById('pmXp').textContent = s.xp || 0;
@@ -2076,6 +2290,7 @@
     // ============================================================
     function updateRoomActivity(roomName) { userData.roomLastActivity[roomName] = Date.now(); saveAllData(); }
     async function createRoom() {
+        if (!profileGateReady) { document.getElementById('profileOnboarding').classList.add('show'); return; }
         const nameInput = document.getElementById('newRoomInput');
         const passInput = document.getElementById('newRoomPass');
         const name = censorProfanity(nameInput.value.trim()).substring(0, 30);
@@ -2248,6 +2463,7 @@
                 ${replyHtml}
                 <div>${contentHtml}</div>
                 <div class="msg-footer">
+                    ${data.stats?.countryCode ? `<span class="country-flag" title="${escapeHtml(countryNames.of(data.stats.countryCode) || data.stats.countryCode)}">${countryFlag(data.stats.countryCode)}</span>` : ''}
                     <span class="sender-name" onclick="openUserProfile('${escapeHtml(data.userId)}')">${escapeHtml(data.gonderen)}</span>
                     ${data.isOwner ? `<span class="owner-tag">👑 Owner</span>` : ''}
                     ${data.isAdmin && !data.isOwner ? `<span class="admin-tag">👑 Admin</span>` : ''}
@@ -2329,11 +2545,14 @@
             xp: s.xp,
             level: s.level,
             bans: s.bans || 0,
-            bio: userData.bio || ''
+            bio: userData.bio || '',
+            countryCode: profileCountryCode,
+            age: profileAge
         };
     }
 
     function sendMessage() {
+        if (!profileGateReady) { document.getElementById('profileOnboarding').classList.add('show'); return; }
         if (currentRoomName === 'SesliSohbet') { showToast('⛔ Sesli sohbet odasında yazı mesajı gönderilemez!'); return; }
         if (isUserBanned(USER_ID)) {
             const rem = Math.ceil(getRemainingBanTime(USER_ID) / 60000);
@@ -2947,7 +3166,7 @@
     const MIRI_SYSTEM_PROMPT = `Sen Miri'sin. cengO Chat adlı Türkçe sohbet platformunun yapay zeka asistanısın.
 
 SİTE HAKKINDA BİLGİLER:
-- Site adı: cengO Chat v5.5
+- Site adı: cengO Chat v5.6
 - Tasarımcı/Yazılımcı: burak_msz (Instagram: @burak_msz).
 - Web sitesi: https://burak-code.github.io/msz/
 - Yeni proje: MSZ Medya - https://burak-code.github.io/msz-medya/
@@ -2971,7 +3190,7 @@ SİTE HAKKINDA BİLGİLER:
   * *helpfull20 <kullanıcıadı> → Belirtilen kullanıcıya 20 XP hediye eder. Örnek: *helpfull20 alex
   * *techofull → Sitenin faviconu (cengo.jpg) animasyonlu şekilde büyüyüp küçülerek kaybolur (Minecraft totemi gibi).
   * Bu komutlar mesaj kutusuna yazılıp gönderilir.
-- Versiyon yazısı (v5.5) artık yatay ve parlak bir badge olarak sol altta. Tıklayınca cengO tanıtım ekranı açılır. "Keşfet" butonu cengO_kesfet.html sayfasını yeni sekmede açar, "Geri Dön" butonu overlay'i kapatır.
+- Versiyon yazısı (v5.6) artık yatay ve parlak bir badge olarak sol altta. Tıklayınca cengO tanıtım ekranı açılır. "Keşfet" butonu cengO_kesfet.html sayfasını yeni sekmede açar, "Geri Dön" butonu overlay'i kapatır.
 - Mobilde mesajı sağa kaydırarak cevaplama özelliği eklendi. Mesajı parmakla sağa çekince yanıt modu açılır, altta iptal butonu görünür.
 
 SLOW KOMUTU (ÇOK ÖNEMLİ):
@@ -3072,7 +3291,7 @@ GÖREVİN: Kullanıcılara yardımcı ol. Nazik, samimi ve esprili ol. Türkçe 
         if (q.includes('msz medya') || q.includes('medya')) return "MSZ Medya, yeni sosyal medya platformumuz! Hemen denemek için: https://burak-code.github.io/msz-medya/ 🚀";
         if (q.includes('helpfull') || q.includes('20 xp') || q.includes('hediye')) return "✨ *helpfull20 komutu bir kullanıcıya 20 XP hediye eder. Örnek: *helpfull20 alex → alex adlı kullanıcıya 20 XP gider. Mesaj kutusuna yazıp gönder.";
         if (q.includes('techofull') || q.includes('tekno')) return "⭐ *techofull komutu cengO logosunu Minecraft totemi gibi büyütüp küçültür. Mesaj kutusuna *techofull yazıp gönder.";
-        if (q.includes('versiyon') || q.includes('v5.5') || q.includes('sürüm')) return "v5.5 yazısı sol altta parlıyor. Tıklarsan cengO'yu tanıtan bir ekran açılır, oradan Keşfet butonu ile cengO_kesfet.html sayfasına gidebilirsin.";
+        if (q.includes('versiyon') || q.includes('v5.6') || q.includes('sürüm')) return "v5.6 yazısı sol altta parlıyor. Tıklarsan cengO'yu tanıtan bir ekran açılır, oradan Keşfet butonu ile cengO_kesfet.html sayfasına gidebilirsin.";
         if (q.includes('site') || q.includes('nedir')) return "cengO Chat; hızlı, güvenli, sesli ve yazılı iletişim imkanı sunan modern bir sohbet platformudur.";
         if (q.includes('neler yapabilirim')) return "Oda oluşturabilir, sesli sohbetlere katılabilir, GIF/ses kaydı gönderebilir ve seviye atlayabilirsin!";
         if (q.includes('seviye') || q.includes('xp')) return "Mesaj gönderdikçe ve günlük görevleri yaptıkça XP kazanırsın. Seviye atladıkça rozet kazanırsın!";
@@ -3310,6 +3529,8 @@ GÖREVİN: Kullanıcılara yardımcı ol. Nazik, samimi ve esprili ol. Türkçe 
                 userId: USER_ID,
                 username: username,
                 profilePic: myProfileData,
+                countryCode: profileCountryCode,
+                age: profileAge,
                 room: currentRoomName,
                 ts: Date.now()
             }));
@@ -3353,6 +3574,8 @@ GÖREVİN: Kullanıcılara yardımcı ol. Nazik, samimi ve esprili ol. Türkçe 
         currentRoomPresenceUsers[data.userId] = {
             username: data.username || 'Kullanıcı',
             profilePic: data.profilePic || '',
+            countryCode: data.countryCode || '',
+            age: Number.isInteger(data.age) ? data.age : null,
             room: data.room,
             ts: Date.now()
         };
@@ -3411,6 +3634,7 @@ GÖREVİN: Kullanıcılara yardımcı ol. Nazik, samimi ve esprili ol. Türkçe 
             showToast('Firebase bağlantısı kurulamadı. Firebase Auth ve veritabanı kurallarını kontrol et.');
         }
         await loadAllData();
+        const profileReady = window.cengoFirebase ? await ensureProfileOnboarding() : false;
         initializeUserData();
         if (window.cengoFirebase) {
             window.cengoFirebase.watchRooms(syncFirebaseRooms);
@@ -3424,6 +3648,7 @@ GÖREVİN: Kullanıcılara yardımcı ol. Nazik, samimi ve esprili ol. Türkçe 
             if (window.innerWidth > 640) document.getElementById('overlayBackdrop').classList.remove('show');
         });
 
+        if (!profileReady) return;
         try {
             client = mqtt.connect('wss://broker.emqx.io:8084/mqtt');
             client.on('connect', () => {
