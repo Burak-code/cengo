@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1e1f22">
-<title>cengO Chat</title>
+<title>cengO Chat v5.8</title>
 <link rel="icon" href="cengo.jpg">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -224,7 +224,9 @@ const FALLBACK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http:/
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){t.dataset.fb='1';t.src=FALLBACK;}},true);
 const NAME_RE=/^[A-Za-z0-9_-]{2,20}$/;
 const PAL=['#ffffff','#e4e4e4','#888888','#222222','#ffa7d1','#e50000','#e59500','#a06a42','#e5d900','#94e044','#02be01','#00d3dd','#0083c7','#0000ea','#cf6ee4','#820080'];
-const GRID=64,COOLDOWN=3000;
+const GRID=100;
+const CHARGES_MAX=100;
+const REGEN_PER_MIN=10; // 10 dakikada full (100)
 const EMOJIS=['😀','😂','😊','😍','😎','🤔','😢','😡','👍','👎','❤️','🔥','🎉','👀','🙏','💯','😴','🤝','🥳','😅','🤣','😭','✨','💀'];
 const GIPHY='GlVGYHkr3WSBnllca54iNt0yFbjz7L65';
 // Bilinen/güvenilir siteler: mavi, tek tıkla yeni sekmede açılır. Diğerleri sarı + uyarı.
@@ -242,7 +244,7 @@ let me=null,U={},S={},view={type:'home'},srvOff=0;
 let curMembers={},curChannels={},curBans={},loadedCid=null,lastSentMem=0;
 const srvU=[],chatU=[],pixU=[];
 let replyTo=null,lastRender={},loadStart=0,unread=0,pending={};
-let pxColor=5,pxZoom=8,pxData={},lastPaint=0,pxInterval=null;
+let pxColor=5,pxZoom=6,pxData={},pxCharges=CHARGES_MAX,pxLast=0,pxInterval=null;
 const sNow=()=>Date.now()+srvOff;
 const clean=l=>l.splice(0).forEach(f=>{try{f()}catch(e){}});
 const myName=()=>U[me?.pid]?.name||'?';
@@ -425,7 +427,11 @@ function renderMembers(){
  const role=p=>(p===s.ownerPid||curMembers[p]?.role==='admin')?'admin':'member';
  const adm=ids.filter(p=>role(p)==='admin'),mem=ids.filter(p=>role(p)==='member');
  const on=a=>a.filter(isOnline),off=a=>a.filter(p=>!isOnline(p));
- const row=p=>`<button class="mb ${isOnline(p)?'':'off'}" data-a="profile" data-id="${p}"><span class="avw"><img data-av="${p}" src="${esc(avOf(p))}" alt="">${isOnline(p)?'<span class="dot"></span>':''}</span><span class="mn">${esc(U[p].name)}${p===s.ownerPid?'<span class="crown" title="Kurucu">👑</span>':''}</span></button>`;
+ const row=p=>{
+  const isAdm=p===s.ownerPid||curMembers[p]?.role==='admin';
+  const col=isAdm?(p===s.ownerPid?'#f59e0b':'#faa61a'):'var(--tx3)';
+  return `<button class="mb ${isOnline(p)?'':'off'}" data-a="profile" data-id="${p}"><span class="avw"><img data-av="${p}" src="${esc(avOf(p))}" alt="">${isOnline(p)?'<span class="dot"></span>':''}</span><span class="mn" style="color:${col}">${esc(U[p].name)}${p===s.ownerPid?'<span class="crown" title="Kurucu">👑</span>':isAdm?' <span style="font-size:11px;opacity:.8">Admin</span>':''}</span></button>`;
+ };
  const grp=(t,a)=>a.length?`<div class="mh">${t} — ${a.length}</div>${a.map(row).join('')}`:'';
  $('members').innerHTML=grp('Yöneticiler',adm)+grp('Çevrimiçi',on(mem))+grp('Çevrimdışı',off(mem));
 }
@@ -622,6 +628,7 @@ function serverSettingsModal(){
  <label class="lb">Sunucu adı</label><input class="inp" id="svName" maxlength="30" value="${esc(s.name)}">
  <label class="lb">Açıklama</label><input class="inp" id="svDesc" maxlength="100" value="${esc(s.desc||'')}">
  <label class="lb">Banlılar (${bans.length})</label>${bans.length?bans.map(([p,b])=>`<div class="list-row"><span>${esc(nameOf(p))} · ${Math.ceil((b.until-sNow())/60000)} dk</span><button class="btn sec" data-a="unbanId" data-id="${p}" style="padding:4px 10px">Kaldır</button></div>`).join(''):'<div class="sub">Banlı kullanıcı yok.</div>'}
+ <div class="sub" style="margin-top:12px">Roller: Üye profilinden <b>Admin yap</b> / <b>Yöneticiliği al</b>. Adminler oda açıp silebilir, ban/kick atabilir, yavaş mod koyabilir. Kurucu her şeyi yapar. "genel" odası her zaman vardır ve silinemez.</div>
  <div style="margin-top:10px"><button class="btn sec" data-a="showHelp">❓ Admin komutları</button></div>`:'<div class="bio">'+(esc(s.desc)||'Açıklama yok.')+'</div>'}
  <div class="mact">${isOwner()?'<button class="btn danger" data-a="deleteServer" style="margin-right:auto">Sunucuyu sil</button>':'<button class="btn danger" data-a="leaveServer" style="margin-right:auto">Sunucudan ayrıl</button>'}<button class="btn ghost" data-a="closeModal">Kapat</button>${adm?'<button class="btn" data-a="saveServer">Kaydet</button>':''}</div>`);
 }
@@ -632,15 +639,21 @@ async function saveServer(){
 }
 function channelModal(cid){
  const c=cid?curChannels[cid]:null;
+ const isGenel=c&&c.name==='genel';
  openModal(`<button class="x" data-a="closeModal">✕</button><h2>${c?'Oda ayarları':'Yeni metin odası'}</h2>
- <label class="lb">Oda adı</label><input class="inp" id="chName" maxlength="30" value="${esc(c?.name||'')}" placeholder="oda-adi">
+ <label class="lb">Oda adı</label><input class="inp" id="chName" maxlength="30" value="${esc(c?.name||'')}" placeholder="oda-adi" ${isGenel?'disabled':''}>
+ ${isGenel?'<div class="sub" style="margin-top:6px">🔒 "genel" odası silinemez ve adı değiştirilemez. Herkes yazabilir.</div>':''}
  ${c?`<label class="lb">Konu</label><input class="inp" id="chTopicIn" maxlength="120" value="${esc(c.topic||'')}">
  <label class="lb">Yavaş mod (saniye, 0 = kapalı)</label><input class="inp" id="chSlowIn" type="number" min="0" max="3600" value="${c.slow||0}">`:''}
- <div class="mact">${c&&sortedCh().length>1?`<button class="btn danger" data-a="delChannel" data-id="${cid}" style="margin-right:auto">Odayı sil</button>`:''}<button class="btn ghost" data-a="closeModal">İptal</button><button class="btn" data-a="saveChannel" data-id="${cid||''}">${c?'Kaydet':'Oluştur'}</button></div>`);
+ <div class="mact">${c&&!isGenel&&sortedCh().length>1?`<button class="btn danger" data-a="delChannel" data-id="${cid}" style="margin-right:auto">Odayı sil</button>`:''}<button class="btn ghost" data-a="closeModal">İptal</button><button class="btn" data-a="saveChannel" data-id="${cid||''}">${c?'Kaydet':'Oluştur'}</button></div>`);
  setTimeout(()=>$('chName')?.focus(),50);
 }
 async function saveChannel(cid){
- const n=chName($('chName').value);if(!n)return toast('Geçerli bir oda adı yaz.');
+ const existing=cid?curChannels[cid]:null;
+ const isGenel=existing&&existing.name==='genel';
+ let n=isGenel?'genel':chName($('chName').value);
+ if(!n)return toast('Geçerli bir oda adı yaz.');
+ if(!isGenel&&n==='genel')return toast('"genel" adı rezerve. Başka bir isim seç.');
  try{
   if(cid)await update(R(`channels/${view.sid}/${cid}`),{name:n,topic:$('chTopicIn').value.trim(),slow:Math.max(0,Math.min(3600,parseInt($('chSlowIn').value)||0))});
   else{const r=push(R('channels/'+view.sid));await set(r,{name:n,topic:'',slow:0,createdAt:sNow()});loadedCid=null;view.cid=r.key}
@@ -672,27 +685,46 @@ function searchGif(q){
 
 // ---------- PIXEL ----------
 function goPixel(){openPixel()}
+function calcCharges(){
+  const elapsedMin=(sNow()-pxLast)/60000;
+  return Math.min(CHARGES_MAX, Math.floor(pxCharges + elapsedMin*REGEN_PER_MIN));
+}
 function openPixel(){
  cleanupAll();view={type:'pixel'};saveView();setMode('pixel');renderRail();$('members').innerHTML='';
- pxData={};lastPaint=0;get(R('pixelMeta/'+me.pid+'/last')).then(s=>{lastPaint=s.val()||0}).catch(()=>{});
+ pxData={};pxCharges=CHARGES_MAX;pxLast=0;
+ get(R('pixelMeta/'+me.pid)).then(s=>{
+   const v=s.val()||{};
+   pxCharges=typeof v.charges==='number'?v.charges:CHARGES_MAX;
+   pxLast=v.last||0;
+ }).catch(()=>{});
  $('main').innerHTML=`
- <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🎨 Pixel Canvas</span><span class="topic">Boyamak için dokun · bilgi için pikselin üstüne basılı tut</span><span class="grow"></span><button class="tbtn" data-a="pxZoom" data-d="-1">−</button><button class="tbtn" data-a="pxZoom" data-d="1">＋</button></div>
+ <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🎨 Pixel Canvas</span><span class="topic">100×100 · Basılı tut → kim boyadı · Depo: max 100, 10/dk dolar</span><span class="grow"></span><button class="tbtn" data-a="pxZoom" data-d="-1" title="Uzaklaştır">−</button><button class="tbtn" data-a="pxZoom" data-d="1" title="Yakınlaştır">＋</button></div>
  <div class="pxtools"><div class="pal">${PAL.map((c,i)=>`<button data-a="pxColor" data-i="${i}" class="${i===pxColor?'on':''}" style="background:${c}" title="Renk ${i+1}"></button>`).join('')}</div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="cd"><div id="cdFill"></div></div><span class="pxinfo" id="cdTxt">Hazır</span></div><span class="pxinfo" id="pxPos"></span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="cd"><div id="cdFill"></div></div><span class="pxinfo" id="cdTxt">…</span></div><span class="pxinfo" id="pxPos"></span></div>
  <div class="pxwrap" id="pxwrap"><div class="pxbox" id="pxbox"><canvas id="pxc" width="${GRID}" height="${GRID}"></canvas><div class="pxgrid" id="pxgrid"></div></div></div>`;
- const wrap=$('pxwrap');pxZoom=Math.max(3,Math.min(10,Math.floor((wrap.clientWidth-34)/GRID)));applyZoom();
+ const wrap=$('pxwrap');
+ pxZoom=Math.max(2,Math.min(12,Math.floor((wrap.clientWidth-40)/GRID)||4));
+ applyZoom();
  const cv=$('pxc'),ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,GRID,GRID);
- const draw=(k,v)=>{const [x,y]=k.split('_').map(Number);ctx.fillStyle=PAL[v.c]||'#fff';ctx.fillRect(x,y,1,1)};
+ const draw=(k,v)=>{const [x,y]=k.split('_').map(Number);if(x>=0&&y>=0&&x<GRID&&y<GRID){ctx.fillStyle=PAL[v.c]||'#fff';ctx.fillRect(x,y,1,1)}};
  const q=R('pixel');
  pixU.push(onChildAdded(q,sn=>{pxData[sn.key]=sn.val();draw(sn.key,sn.val())},e=>toast(fbErr(e))));
  pixU.push(onChildChanged(q,sn=>{pxData[sn.key]=sn.val();draw(sn.key,sn.val())}));
  bindPixel(cv);
- pxInterval=setInterval(()=>{const rem=COOLDOWN-(sNow()-lastPaint);const f=$('cdFill'),t=$('cdTxt');if(!f)return;
-  if(rem>0){f.style.width=(100-rem/COOLDOWN*100)+'%';f.style.background='#f59e0b';t.textContent=(rem/1000).toFixed(1)+' sn'}else{f.style.width='100%';f.style.background='var(--ok)';t.textContent='Hazır'}},100);
+ // mouse wheel zoom
+ wrap.addEventListener('wheel',e=>{e.preventDefault();pxZoom=Math.max(2,Math.min(16,pxZoom+(e.deltaY<0?1:-1)));applyZoom()},{passive:false});
+ pxInterval=setInterval(()=>{
+   const ch=calcCharges();
+   const f=$('cdFill'),t=$('cdTxt');if(!f)return;
+   const pct=Math.max(0,Math.min(100,ch/CHARGES_MAX*100));
+   f.style.width=pct+'%';
+   f.style.background=ch>20?'var(--ok)':(ch>5?'#f59e0b':'#ef4444');
+   t.textContent=ch>=CHARGES_MAX?`Depo dolu (${CHARGES_MAX})`:`${ch} / ${CHARGES_MAX}`;
+ },150);
  pixU.push(()=>{clearInterval(pxInterval);pxInterval=null;hideTip()});
 }
 function applyZoom(){const b=$('pxbox');if(!b)return;const w=GRID*pxZoom;b.style.width=b.style.height=w+'px';
- $('pxgrid').style.backgroundImage=pxZoom>=6?'linear-gradient(to right,rgba(0,0,0,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.12) 1px,transparent 1px)':'none';
+ $('pxgrid').style.backgroundImage=pxZoom>=5?'linear-gradient(to right,rgba(0,0,0,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.12) 1px,transparent 1px)':'none';
  $('pxgrid').style.backgroundSize=pxZoom+'px '+pxZoom+'px'}
 function showTip(x,y,cx,cy){
  const p=pxData[x+'_'+y];const t=$('pxtip');
@@ -703,10 +735,17 @@ function showTip(x,y,cx,cy){
 function hideTip(){const t=$('pxtip');if(t)t.style.display='none'}
 async function paint(x,y){
  if(x<0||y<0||x>=GRID||y>=GRID)return;
- const rem=COOLDOWN-(sNow()-lastPaint);if(rem>0){toast(`⏳ ${(rem/1000).toFixed(1)} sn bekle`,1200);return}
- const prev=lastPaint;lastPaint=sNow();
- const up={};up[`v57/pixelMeta/${me.pid}/last`]=serverTimestamp();up[`v57/pixel/${x}_${y}`]={c:pxColor,pid:me.pid,t:serverTimestamp()};
- try{await update(ref(db),up)}catch(e){lastPaint=prev;toast(fbErr(e))}
+ const ch=calcCharges();
+ if(ch<1){toast('Depo boş. 10/dk dolar, max 100.',1800);return}
+ // deduct 1 and update last
+ const newCh=ch-1;
+ const prevCh=pxCharges,prevLast=pxLast;
+ pxCharges=newCh;pxLast=sNow();
+ const up={};
+ up[`v57/pixelMeta/${me.pid}/charges`]=newCh;
+ up[`v57/pixelMeta/${me.pid}/last`]=serverTimestamp();
+ up[`v57/pixel/${x}_${y}`]={c:pxColor,pid:me.pid,t:serverTimestamp()};
+ try{await update(ref(db),up)}catch(e){pxCharges=prevCh;pxLast=prevLast;toast(fbErr(e))}
 }
 function bindPixel(cv){
  let timer=null,sx=0,sy=0,down=false,long=false;
@@ -729,7 +768,10 @@ const A={
  chSettings(t){channelModal(t.dataset.id)},
  newChannel(){channelModal(null)},
  saveChannel(t){saveChannel(t.dataset.id)},
- async delChannel(t){if(!confirm('Bu oda ve içindeki tüm mesajlar silinecek. Emin misin?'))return;const id=t.dataset.id;
+ async delChannel(t){
+  const id=t.dataset.id;const c=curChannels[id];
+  if(c&&c.name==='genel')return toast('🔒 "genel" odası silinemez.');
+  if(!confirm('Bu oda ve içindeki tüm mesajlar silinecek. Emin misin?'))return;
   try{await remove(R(`messages/${view.sid}/${id}`));await remove(R(`channels/${view.sid}/${id}`));closeModal()}catch(e){toast(fbErr(e))}},
  newServer:newServerModal,createServer,serverSettings:serverSettingsModal,saveServer,
  showHelp,
@@ -766,7 +808,7 @@ const A={
   openModal(`<button class="x" data-a="closeModal">✕</button><h2>⚠️ Bilinmeyen link</h2><div class="sub">Bu link bilinen güvenilir sitelerden biri değil. <b>cengO sorumlu değildir.</b> Yine de açacak mısın?</div><div class="bio" style="word-break:break-all;color:var(--lkw)">${esc(u)}</div><div class="mact"><button class="btn ghost" data-a="closeModal">Vazgeç</button><button class="btn" style="background:#ca8a04" data-a="confirmOpen" data-u="${esc(u)}">Yine de aç</button></div>`)},
  confirmOpen(t){window.open(t.dataset.u,'_blank','noopener,noreferrer');closeModal()},
  pxColor(t){pxColor=+t.dataset.i;document.querySelectorAll('.pal button').forEach(b=>b.classList.toggle('on',+b.dataset.i===pxColor))},
- pxZoom(t){pxZoom=Math.max(2,Math.min(20,pxZoom+(+t.dataset.d)*2));applyZoom()}
+ pxZoom(t){pxZoom=Math.max(2,Math.min(16,pxZoom+(+t.dataset.d)));applyZoom()}
 };
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');
