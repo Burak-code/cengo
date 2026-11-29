@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1e1f22">
-<title>cengO Chat v5.8</title>
+<title>cengO Chat v5.9</title>
 <link rel="icon" href="cengo.jpg">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -132,6 +132,7 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 .pxbox canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair;width:100%;height:100%}
 .pxgrid{position:absolute;inset:0;pointer-events:none}
 .pxtip{position:fixed;z-index:3000;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:8px 12px;font-size:13px;pointer-events:none;display:none;box-shadow:0 6px 20px rgba(0,0,0,.5);line-height:1.5}
+.brush-indicator{position:fixed;z-index:2500;width:20px;height:20px;border:2px solid var(--tx3);border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
 
 /* MODAL / MISC */
 .mroot{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px}
@@ -154,6 +155,45 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 .toast.show{opacity:1;transform:translateX(-50%)}
 .empty{color:var(--tx2);text-align:center;padding:30px;font-size:14px}
 
+/* VOICE ROOM */
+.voice-area{display:flex;flex-direction:column;background:var(--bg1);flex:1;overflow:hidden}
+.voice-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bg3);background:var(--bg2)}
+.voice-header h2{font-size:20px;color:var(--tx3);display:flex;align-items:center;gap:10px}
+.voice-header .leave-btn{background:var(--danger);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px}
+.voice-header .leave-btn:hover{background:#a12828}
+.voice-grid{flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-content:start}
+.voice-tile{background:var(--bg2);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;min-height:160px;justify-content:center;border:1px solid var(--bd)}
+.voice-tile.speaking{border-color:var(--ok);box-shadow:0 0 0 2px rgba(35,165,90,.3)}
+.voice-tile img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--bg3)}
+.voice-tile .vname{font-weight:600;color:var(--tx3);font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.voice-tile .vicons{display:flex;gap:6px;font-size:16px}
+.voice-tile .vicons .mic-off{color:var(--danger)}
+.voice-tile .vicons .cam-off{color:var(--danger)}
+.voice-tile .vicons .muted-by-admin{color:#f59e0b}
+.voice-tile .admin-actions{position:absolute;top:6px;right:6px;display:none;gap:4px}
+.voice-tile:hover .admin-actions{display:flex}
+.voice-tile .admin-actions button{font-size:14px;padding:3px 6px;background:var(--bg3);border-radius:4px;border:1px solid var(--bd)}
+.voice-tile .admin-actions button:hover{background:var(--hover)}
+.voice-controls{padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg2);border-top:1px solid var(--bg3);flex-wrap:wrap}
+.voice-controls button{padding:12px 18px;border-radius:10px;font-size:15px;font-weight:600;background:var(--bgin);color:var(--tx);display:flex;align-items:center;gap:8px;transition:.15s}
+.voice-controls button:hover{background:var(--hover)}
+.voice-controls button.off{background:var(--danger);color:#fff}
+.voice-controls button.leave{background:var(--danger);color:#fff}
+.voice-controls button.leave:hover{background:#a12828}
+.voice-empty{color:var(--tx2);text-align:center;padding:40px;font-size:15px}
+.voice-join-btn{background:var(--ok);color:#fff;padding:10px 20px;border-radius:8px;font-weight:600;font-size:15px;margin-top:8px}
+.voice-join-btn:hover{background:#1e8a4a}
+
+/* ROLES */
+.role-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-right:4px}
+.role-badge.everyone{background:var(--bgin);color:var(--tx2)}
+.role-badge.admin{background:var(--acc);color:#fff}
+.role-select{width:100%;background:var(--bg3);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;color:var(--tx);margin-top:6px}
+.role-list{margin-top:10px}
+.role-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:6px;background:var(--bg2);margin-bottom:6px}
+.role-item .rname{font-weight:600}
+.role-item .rmembers{font-size:12px;color:var(--tx2);margin-left:8px}
+
 @media(max-width:820px){
  .top .menu{display:block}
  .left{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 30px rgba(0,0,0,.6)}
@@ -164,6 +204,11 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
  .app.nav-open~.backdrop,.app.mem-open~.backdrop{display:block}
  .msg{padding-right:12px;gap:10px}.msg.cmp{padding-left:62px}.msg .av{width:36px;height:36px}
  .top .topic{display:none}.page{padding:16px}
+ .voice-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:12px;gap:10px}
+ .voice-tile{min-height:130px;padding:12px}
+ .voice-tile img{width:48px;height:48px}
+ .voice-controls{padding:10px;gap:8px}
+ .voice-controls button{padding:10px 14px;font-size:13px}
 }
 </style>
 </head>
@@ -175,7 +220,7 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
   <h1>cengO</h1>
   <div id="authLoad" class="sub">Yükleniyor…</div>
   <div id="gBox" hidden>
-   <div class="sub">Sunucular, odalar ve pixel canvas</div>
+   <div class="sub">Sunucular, odalar, sesli sohbet ve pixel canvas</div>
    <button class="gbtn" id="gBtn" data-a="googleLogin">
     <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
     Google ile giriş yap / kayıt ol</button>
@@ -203,6 +248,7 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 
 <div class="mroot" id="mroot"><div class="modal" id="modal"></div></div>
 <div class="pxtip" id="pxtip"></div>
+<div class="brush-indicator" id="brushIndicator"></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -214,7 +260,7 @@ const firebaseConfig={apiKey:"AIzaSyDk_LmSajhYP4GnEgNPw1ox8xOZHEDGcSQ",authDomai
 const fbApp=initializeApp(firebaseConfig);
 const auth=getAuth(fbApp);
 const db=getDatabase(fbApp);
-const R=p=>ref(db,'v57/'+p);
+const R=p=>ref(db,'v58/'+p);
 
 // ---------- helpers ----------
 const $=id=>document.getElementById(id);
@@ -226,10 +272,13 @@ const NAME_RE=/^[A-Za-z0-9_-]{2,20}$/;
 const PAL=['#ffffff','#e4e4e4','#888888','#222222','#ffa7d1','#e50000','#e59500','#a06a42','#e5d900','#94e044','#02be01','#00d3dd','#0083c7','#0000ea','#cf6ee4','#820080'];
 const GRID=100;
 const CHARGES_MAX=100;
-const REGEN_PER_MIN=10; // 10 dakikada full (100)
+const REGEN_PER_MIN=10; // 10 dakikada full (100) -> her 1 stok 5 dakikada dolar (100/20)
+// DÜZELTME: 1 stok 5 dakikada dolsun istendiğine göre, dakikada 0.2 stok dolar -> 1 stok 5 dk.
+// Ama eski kodda dakikada 10 stok doluyordu (10 dakikada full). Yeni istek: her 1 stok 5 dakikada.
+// Yani dakikada 0.2 stok -> REGEN_PER_MIN = 0.2
+const REGEN_PER_MIN_NEW = 0.2;
 const EMOJIS=['😀','😂','😊','😍','😎','🤔','😢','😡','👍','👎','❤️','🔥','🎉','👀','🙏','💯','😴','🤝','🥳','😅','🤣','😭','✨','💀'];
 const GIPHY='GlVGYHkr3WSBnllca54iNt0yFbjz7L65';
-// Bilinen/güvenilir siteler: mavi, tek tıkla yeni sekmede açılır. Diğerleri sarı + uyarı.
 const KNOWN=['youtube.com','youtu.be','instagram.com','facebook.com','fb.com','twitter.com','x.com','tiktok.com','github.com','google.com','wikipedia.org','twitch.tv','discord.com','discord.gg','spotify.com','reddit.com','linkedin.com','whatsapp.com','t.me','telegram.org','pinterest.com','snapchat.com','giphy.com','tenor.com','haxball.com','microsoft.com','apple.com','netflix.com','roblox.com','minecraft.net','mojang.com','steampowered.com','epicgames.com','imgur.com','burak-code.github.io'];
 
 function toast(t,ms=3200){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms)}
@@ -242,9 +291,11 @@ function pickImage(max,square,cb,q){const i=document.createElement('input');i.ty
 // ---------- state ----------
 let me=null,U={},S={},view={type:'home'},srvOff=0;
 let curMembers={},curChannels={},curBans={},loadedCid=null,lastSentMem=0;
-const srvU=[],chatU=[],pixU=[];
+const srvU=[],chatU=[],pixU=[],voiceU=[];
 let replyTo=null,lastRender={},loadStart=0,unread=0,pending={};
 let pxColor=5,pxZoom=6,pxData={},pxCharges=CHARGES_MAX,pxLast=0,pxInterval=null;
+let brushMode=false;
+let voiceStates={}; // sid -> { users: { pid: {mic, cam, adminMuted} } }
 const sNow=()=>Date.now()+srvOff;
 const clean=l=>l.splice(0).forEach(f=>{try{f()}catch(e){}});
 const myName=()=>U[me?.pid]?.name||'?';
@@ -278,7 +329,7 @@ function linkify(raw){
  return out+fmt(raw.slice(last));
 }
 
-// ---------- AUTH (sadece Google) ----------
+// ---------- AUTH ----------
 const authMsg=t=>{$('authMsg').textContent=t||''};
 function fbErr(e){
  const c=e?.code||'',m=String(e?.message||e);
@@ -356,7 +407,7 @@ const app=()=>$('app');
 function setMode(m){app().dataset.mode=m;app().classList.remove('nav-open','mem-open')}
 function closeDrawers(){app().classList.remove('nav-open','mem-open')}
 function saveView(){savePref('view',JSON.stringify(view))}
-function cleanupAll(){clean(chatU);clean(srvU);clean(pixU);loadedCid=null;curMembers={};curChannels={};curBans={};replyTo=null}
+function cleanupAll(){clean(chatU);clean(srvU);clean(pixU);clean(voiceU);loadedCid=null;curMembers={};curChannels={};curBans={};replyTo=null;voiceStates={}}
 
 function renderRail(){
  if(!me)return;
@@ -377,6 +428,30 @@ function renderRail(){
 function goHome(){cleanupAll();view={type:'home'};saveView();setMode('home');renderRail();renderHome();$('members').innerHTML=''}
 function renderHome(){
  const sv=Object.entries(S).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+ // Kullanıcı profilleri (tüm kullanıcılar)
+ const allUsers = Object.entries(U).filter(([pid,u])=>u.name);
+ // Sunucu detayları: üye sayısı ve aktif kişi sayısı
+ const serverDetails = sv.map(([id,s])=>{
+   const members = Object.keys(S[id]?.members||{});
+   // Ama üyeler ayrı yerde: serverMembers/id
+   // Firebase'den çekmek lazım ama şu an S'de yok. En doğrusu onValue ile çekmek ama home'da her sunucu için ayrı dinleyici açmak yerine basitçe fetch edelim.
+   return {id, s, memberCount: 0, activeCount: 0}; // placeholder
+ });
+ // Bunun yerine renderHome içinde async fetch yapalım
+ renderHomeAsync(sv, allUsers);
+}
+async function renderHomeAsync(sv, allUsers){
+ // Sunucu üye sayılarını çek
+ const serverStats = {};
+ for (const [id, s] of sv) {
+   try {
+     const snap = await get(R('serverMembers/'+id));
+     const members = snap.val() || {};
+     const memberIds = Object.keys(members);
+     const activeIds = memberIds.filter(pid => isOnline(pid));
+     serverStats[id] = { memberCount: memberIds.length, activeCount: activeIds.length };
+   } catch(e) { serverStats[id] = { memberCount: 0, activeCount: 0 }; }
+ }
  $('main').innerHTML=`
  <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🏠 Ana Sayfa</span></div>
  <div class="page">
@@ -384,8 +459,13 @@ function renderHome(){
   <div class="sec-t">Etkinlik</div>
   <div class="cards"><button class="card" data-a="goPixel"><div class="ci">🎨</div><b>Pixel Canvas</b><small>Herkesle ortak tuval. 3 saniyede bir piksel boya. Bir pikselin üstüne basılı tut, kim boyamış gör.</small></button>
   <button class="card" data-a="newServer"><div class="ci">＋</div><b>Sunucu oluştur</b><small>Sunucuyu açan kişi o sunucunun admini olur.</small></button></div>
+  <div class="sec-t">Tüm Kullanıcılar (${allUsers.length})</div>
+  <div class="cards">${allUsers.map(([pid,u])=>`<button class="card" data-a="profile" data-id="${pid}"><img class="ci" data-av="${pid}" src="${esc(u.avatar||DEF)}" alt=""><b>${esc(u.name)}</b><small>${isOnline(pid)?'🟢 Çevrimiçi':'⚫ Çevrimdışı'}</small></button>`).join('')}</div>
   <div class="sec-t">Sunucular (${sv.length})</div>
-  ${sv.length?`<div class="cards">${sv.map(([id,s])=>`<button class="card" data-a="openServer" data-id="${id}"><img class="ci" src="${esc(s.icon||DEF)}" alt=""><b>${esc(s.name)}</b><small>${esc(s.desc||'')||'Yönetici: '+esc(nameOf(s.ownerPid))}</small></button>`).join('')}</div>`:'<div class="empty">Henüz sunucu yok. İlk sunucuyu sen aç!</div>'}
+  ${sv.length?`<div class="cards">${sv.map(([id,s])=>{
+    const stats = serverStats[id] || { memberCount: 0, activeCount: 0 };
+    return `<button class="card" data-a="openServer" data-id="${id}"><img class="ci" src="${esc(s.icon||DEF)}" alt=""><b>${esc(s.name)}</b><small>${esc(s.desc||'')||'Yönetici: '+esc(nameOf(s.ownerPid))}<br>👥 ${stats.memberCount} üye · ${stats.activeCount} aktif</small></button>`;
+  }).join('')}</div>`:'<div class="empty">Henüz sunucu yok. İlk sunucuyu sen aç!</div>'}
  </div>`;
 }
 
@@ -408,16 +488,22 @@ async function openServer(sid,cid){
   const ids=sortedCh();if(!view.cid||!curChannels[view.cid])view.cid=ids[0]?.[0]||null;
   renderSidebar();if(view.cid!==loadedCid)loadChannel(view.cid);else updateHeader()}));
  srvU.push(onValue(R('bans/'+sid),sn=>{curBans=sn.val()||{};const b=curBans[me.pid];if(b&&b.until>sNow()){toast('🚫 Bu sunucudan banlandın.');goHome()}}));
+ // Sesli kanallar için voiceStates dinle
+ srvU.push(onValue(R('voiceStates/'+sid),sn=>{voiceStates=sn.val()||{}; if(view.type==='server' && view.cid && curChannels[view.cid]?.type==='voice') renderVoiceRoom();}));
 }
 const sortedCh=()=>Object.entries(curChannels).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
 function renderSidebar(){
  const s=S[view.sid];if(!s||view.type!=='server')return;
  const adm=isAdmin();
+ const textChannels = sortedCh().filter(([id,c])=>c.type!=='voice');
+ const voiceChannels = sortedCh().filter(([id,c])=>c.type==='voice');
  $('side').innerHTML=`
  <div class="side-head" data-a="serverSettings"><span>${esc(s.name)}</span><span>▾</span></div>
  <div class="side-scroll">
   <div class="cat"><span>Metin Odaları</span>${adm?'<button data-a="newChannel" title="Oda oluştur">＋</button>':''}</div>
-  ${sortedCh().map(([id,c])=>`<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}"><span class="hash">#</span><span class="nm">${esc(c.name)}</span>${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`).join('')}
+  ${textChannels.map(([id,c])=>`<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}"><span class="hash">#</span><span class="nm">${esc(c.name)}</span>${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`).join('')}
+  ${voiceChannels.length ? `<div class="cat" style="margin-top:12px"><span>Sesli Odalar</span>${adm?'<button data-a="newVoiceChannel" title="Sesli oda oluştur">＋</button>':''}</div>` : ''}
+  ${voiceChannels.map(([id,c])=>`<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}"><span class="hash">🔊</span><span class="nm">${esc(c.name)}</span>${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`).join('')}
  </div>`;
 }
 function renderMembers(){
@@ -461,14 +547,26 @@ function mentionSuggest(){
  const v=$('msgInput').value,i=v.lastIndexOf('@'),sg=$('msuggest');
  if(i<0||(i>0&&!/\s/.test(v[i-1]))){sg.classList.remove('show');return}
  const q=v.slice(i+1).toLowerCase();if(/\s/.test(q)){sg.classList.remove('show');return}
+ // @everyone ve @admin etiketleri
+ const special = [];
+ if ('everyone'.includes(q)) special.push({name:'everyone', isRole:true});
+ if (isAdmin() && 'admin'.includes(q)) special.push({name:'admin', isRole:true});
  const list=Object.keys(curMembers).filter(p=>U[p]&&p!==me.pid&&U[p].name.toLowerCase().includes(q)).slice(0,8);
- if(!list.length){sg.classList.remove('show');return}
- sg.innerHTML=list.map(p=>`<button data-a="pickMention" data-n="${esc(U[p].name)}"><img src="${esc(avOf(p))}" alt="">${esc(U[p].name)}</button>`).join('');sg.classList.add('show');
+ if(!list.length && !special.length){sg.classList.remove('show');return}
+ sg.innerHTML=special.map(s=>`<button data-a="pickMention" data-n="${s.name}">@${s.name}</button>`).join('') +
+   list.map(p=>`<button data-a="pickMention" data-n="${esc(U[p].name)}"><img src="${esc(avOf(p))}" alt="">${esc(U[p].name)}</button>`).join('');
+ sg.classList.add('show');
 }
 function loadChannel(cid){
  clean(chatU);loadedCid=cid;lastRender={};
  const box=$('msgs');if(!box)return;
+ const ch = cid ? curChannels[cid] : null;
  if(!cid){box.innerHTML='<div class="empty">Bu sunucuda henüz oda yok.</div>';updateHeader();return}
+ if(ch && ch.type==='voice'){
+   // Sesli oda: farklı arayüz
+   renderVoiceRoom();
+   return;
+ }
  box.innerHTML=`<div class="start"><h2># ${esc(curChannels[cid]?.name||'')} odasına hoş geldin!</h2><div>Bu odanın başlangıcı.</div></div>`;
  view.cid=cid;saveView();updateHeader();renderSidebar();replyTo=null;$('rbar')?.classList.remove('show');
  loadStart=sNow();const sid=view.sid;
@@ -478,13 +576,99 @@ function loadChannel(cid){
  chatU.push(onChildRemoved(q,sn=>{const e=$('m-'+sn.key);if(e)e.remove()}));
  closeDrawers();
 }
+function renderVoiceRoom(){
+ const box=$('msgs'); if(!box) return;
+ const ch = curChannels[view.cid];
+ if(!ch || ch.type!=='voice') return;
+ const sid = view.sid;
+ const users = voiceStates[sid]?.users || {};
+ const activeUsers = Object.entries(users).filter(([pid])=>pid);
+ const adm = isAdmin();
+
+ $('main').innerHTML = `
+ <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🔊 ${esc(ch.name)}</span><span class="topic">Sesli oda</span><span class="grow"></span><button class="tbtn" data-a="toggleMembers" title="Üyeler">👥</button></div>
+ <div class="voice-area">
+  <div class="voice-header">
+    <h2>🔊 ${esc(ch.name)}</h2>
+    <button class="leave-btn" data-a="leaveVoice">Odadan Çık</button>
+  </div>
+  <div class="voice-grid" id="voiceGrid">
+    ${activeUsers.length ? activeUsers.map(([pid,v])=>{
+      const u = U[pid] || {name:'Bilinmeyen'};
+      return `
+      <div class="voice-tile ${v.speaking?'speaking':''}" data-pid="${pid}">
+        <img src="${esc(avOf(pid))}" alt="">
+        <div class="vname">${esc(u.name)}${pid===me.pid?' (Sen)':''}</div>
+        <div class="vicons">
+          ${v.mic ? '🎤' : '🔇'}
+          ${v.cam ? '📷' : '📷❌'}
+          ${v.adminMuted ? '<span class="muted-by-admin" title="Admin tarafından susturuldu">🔕</span>' : ''}
+        </div>
+        ${adm && pid !== me.pid ? `
+        <div class="admin-actions">
+          <button data-a="adminMute" data-pid="${pid}" title="Sustur">🔇</button>
+          <button data-a="adminCamOff" data-pid="${pid}" title="Kamera kapat">📷❌</button>
+          <button data-a="adminKick" data-pid="${pid}" title="At">👢</button>
+        </div>` : ''}
+      </div>`;
+    }).join('') : '<div class="voice-empty">Henüz kimse bu odada değil. Aşağıdan katıl!</div>'}
+  </div>
+  <div class="voice-controls">
+    ${!users[me.pid] ? `<button class="voice-join-btn" data-a="joinVoice">Odaya Katıl</button>` : `
+    <button class="${users[me.pid]?.mic ? '' : 'off'}" data-a="toggleMic">${users[me.pid]?.mic ? '🎤 Mikrofon Açık' : '🔇 Mikrofon Kapalı'}</button>
+    <button class="${users[me.pid]?.cam ? '' : 'off'}" data-a="toggleCam">${users[me.pid]?.cam ? '📷 Kamera Açık' : '📷❌ Kamera Kapalı'}</button>
+    `}
+  </div>
+ </div>`;
+ updateHeader();
+}
+async function joinVoice(){
+ const sid = view.sid;
+ await set(R(`voiceStates/${sid}/users/${me.pid}`), {mic: true, cam: false, adminMuted: false, joinedAt: sNow()});
+}
+async function leaveVoice(){
+ const sid = view.sid;
+ await remove(R(`voiceStates/${sid}/users/${me.pid}`));
+}
+async function toggleMic(){
+ const sid = view.sid;
+ const cur = voiceStates[sid]?.users?.[me.pid];
+ if (!cur) return;
+ await update(R(`voiceStates/${sid}/users/${me.pid}`), {mic: !cur.mic});
+}
+async function toggleCam(){
+ const sid = view.sid;
+ const cur = voiceStates[sid]?.users?.[me.pid];
+ if (!cur) return;
+ await update(R(`voiceStates/${sid}/users/${me.pid}`), {cam: !cur.cam});
+}
+async function adminMute(pid){
+ if (!isAdmin()) return toast('⛔ Yetkin yok');
+ await update(R(`voiceStates/${view.sid}/users/${pid}`), {mic: false, adminMuted: true});
+}
+async function adminCamOff(pid){
+ if (!isAdmin()) return toast('⛔ Yetkin yok');
+ await update(R(`voiceStates/${view.sid}/users/${pid}`), {cam: false});
+}
+async function adminKick(pid){
+ if (!isAdmin()) return toast('⛔ Yetkin yok');
+ await remove(R(`voiceStates/${view.sid}/users/${pid}`));
+}
+
 function updateHeader(){
  const c=curChannels[view.cid];if(!c||!$('chTitle'))return;
- $('chTitle').textContent='# '+c.name;$('chTopic').textContent=c.topic||'';
+ $('chTitle').textContent=(c.type==='voice'?'🔊 ':'# ')+c.name;$('chTopic').textContent=c.topic||'';
  const sl=$('chSlow');if(c.slow>0){sl.hidden=false;sl.textContent='🐢 '+c.slow+'s'}else sl.hidden=true;
  const i=$('msgInput');if(i)i.placeholder=`#${c.name} kanalına mesaj yaz…  (@ etiketle, / komut)`;
 }
-function isMention(m){if(m.type!=='text'||m.pid===me.pid)return false;try{return new RegExp('@'+reEsc(myName())+'(?![A-Za-z0-9_-])','i').test(m.content)}catch(e){return false}}
+function isMention(m){
+ if(m.type!=='text'||m.pid===me.pid)return false;
+ try{
+   return new RegExp('@'+reEsc(myName())+'(?![A-Za-z0-9_-])','i').test(m.content) ||
+          /@everyone(?![A-Za-z0-9_-])/i.test(m.content) ||
+          (isAdmin() && /@admin(?![A-Za-z0-9_-])/i.test(m.content));
+ }catch(e){return false}
+}
 function msgHtml(id,m,grouped){
  if(m.type==='system')return `<div class="msg sys" id="m-${id}">📢 ${esc(m.content)}</div>`;
  let body;
@@ -559,7 +743,7 @@ async function runCommand(raw){
   case '/unadmin':{if(!isOwner())return toast('⛔ Sadece sunucu kurucusu yöneticiliği alabilir.');const p=pidByName(a[0]);if(!p||!canManage(p))return toast('❓ Geçersiz kullanıcı.');await update(R(`serverMembers/${sid}/${p}`),{role:'member'});sendMsg(`${nameOf(p)} artık admin değil.`,'system');break}
   case '/rename':if(!arg)return toast('Kullanım: /rename yeni ad');await update(R('servers/'+sid),{name:arg.slice(0,30)});toast('✅ Sunucu adı değişti');break;
   case '/topic':await update(R(`channels/${sid}/${cid}`),{topic:arg.slice(0,120)});toast('✅ Konu güncellendi');break;
-  case '/kanal':{const n=chName(arg);if(!n)return toast('Kullanım: /kanal oda-adı');await set(push(R('channels/'+sid)),{name:n,topic:'',slow:0,createdAt:sNow()});toast('✅ Oda oluşturuldu');break}
+  case '/kanal':{const n=chName(arg);if(!n)return toast('Kullanım: /kanal oda-adı');await set(push(R('channels/'+sid)),{name:n,topic:'',slow:0,type:'text',createdAt:sNow()});toast('✅ Oda oluşturuldu');break}
   default:toast('❓ Bilinmeyen komut. /help yaz.')}}
  catch(e){toast(fbErr(e))}
 }
@@ -616,7 +800,11 @@ async function createServer(){
  try{
   await set(sref,{name,icon,desc,ownerPid:me.pid,createdAt:now});
   await set(R(`serverMembers/${sid}/${me.pid}`),{role:'admin',joinedAt:now});
-  await set(push(R('channels/'+sid)),{name:'genel',topic:'Genel sohbet odası',slow:0,createdAt:now});
+  await set(push(R('channels/'+sid)),{name:'genel',topic:'Genel sohbet odası',slow:0,type:'text',createdAt:now});
+  // @everyone rolü otomatik
+  await set(R(`roles/${sid}/everyone`), {name:'everyone', color:'#949ba4'});
+  // @admin rolü otomatik
+  await set(R(`roles/${sid}/admin`), {name:'admin', color:'#5865f2'});
   closeModal();toast('✅ Sunucu oluşturuldu, adminisin!');setTimeout(()=>openServer(sid),300);
  }catch(e){toast(fbErr(e))}
 }
@@ -640,6 +828,7 @@ async function saveServer(){
 function channelModal(cid){
  const c=cid?curChannels[cid]:null;
  const isGenel=c&&c.name==='genel';
+ const isVoice=c&&c.type==='voice';
  openModal(`<button class="x" data-a="closeModal">✕</button><h2>${c?'Oda ayarları':'Yeni metin odası'}</h2>
  <label class="lb">Oda adı</label><input class="inp" id="chName" maxlength="30" value="${esc(c?.name||'')}" placeholder="oda-adi" ${isGenel?'disabled':''}>
  ${isGenel?'<div class="sub" style="margin-top:6px">🔒 "genel" odası silinemez ve adı değiştirilemez. Herkes yazabilir.</div>':''}
@@ -656,7 +845,22 @@ async function saveChannel(cid){
  if(!isGenel&&n==='genel')return toast('"genel" adı rezerve. Başka bir isim seç.');
  try{
   if(cid)await update(R(`channels/${view.sid}/${cid}`),{name:n,topic:$('chTopicIn').value.trim(),slow:Math.max(0,Math.min(3600,parseInt($('chSlowIn').value)||0))});
-  else{const r=push(R('channels/'+view.sid));await set(r,{name:n,topic:'',slow:0,createdAt:sNow()});loadedCid=null;view.cid=r.key}
+  else{const r=push(R('channels/'+view.sid));await set(r,{name:n,topic:'',slow:0,type:'text',createdAt:sNow()});loadedCid=null;view.cid=r.key}
+  closeModal();
+ }catch(e){toast(fbErr(e))}
+}
+function newVoiceChannelModal(){
+ openModal(`<button class="x" data-a="closeModal">✕</button><h2>Yeni sesli oda</h2>
+ <label class="lb">Oda adı</label><input class="inp" id="voiceName" maxlength="30" placeholder="sesli-oda">
+ <div class="mact"><button class="btn ghost" data-a="closeModal">İptal</button><button class="btn" data-a="createVoiceChannel">Oluştur</button></div>`);
+ setTimeout(()=>$('voiceName')?.focus(),50);
+}
+async function createVoiceChannel(){
+ const n=chName($('voiceName').value);
+ if(!n)return toast('Geçerli bir oda adı yaz.');
+ try{
+  const r=push(R('channels/'+view.sid));
+  await set(r,{name:n,topic:'',slow:0,type:'voice',createdAt:sNow()});
   closeModal();
  }catch(e){toast(fbErr(e))}
 }
@@ -687,7 +891,7 @@ function searchGif(q){
 function goPixel(){openPixel()}
 function calcCharges(){
   const elapsedMin=(sNow()-pxLast)/60000;
-  return Math.min(CHARGES_MAX, Math.floor(pxCharges + elapsedMin*REGEN_PER_MIN));
+  return Math.min(CHARGES_MAX, Math.floor(pxCharges + elapsedMin*REGEN_PER_MIN_NEW));
 }
 function openPixel(){
  cleanupAll();view={type:'pixel'};saveView();setMode('pixel');renderRail();$('members').innerHTML='';
@@ -698,7 +902,7 @@ function openPixel(){
    pxLast=v.last||0;
  }).catch(()=>{});
  $('main').innerHTML=`
- <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🎨 Pixel Canvas</span><span class="topic">100×100 · Basılı tut → kim boyadı · Depo: max 100, 10/dk dolar</span><span class="grow"></span><button class="tbtn" data-a="pxZoom" data-d="-1" title="Uzaklaştır">−</button><button class="tbtn" data-a="pxZoom" data-d="1" title="Yakınlaştır">＋</button></div>
+ <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🎨 Pixel Canvas</span><span class="topic">100×100 · Basılı tut → kim boyadı · Depo: max 100, her 5 dk 1 stok dolar</span><span class="grow"></span><button class="tbtn" data-a="toggleBrush" id="brushBtn" title="Fırça Modu (Boşluk)">🖌️ Fırça</button><button class="tbtn" data-a="pxZoom" data-d="-1" title="Uzaklaştır">−</button><button class="tbtn" data-a="pxZoom" data-d="1" title="Yakınlaştır">＋</button></div>
  <div class="pxtools"><div class="pal">${PAL.map((c,i)=>`<button data-a="pxColor" data-i="${i}" class="${i===pxColor?'on':''}" style="background:${c}" title="Renk ${i+1}"></button>`).join('')}</div>
   <div style="display:flex;align-items:center;gap:8px"><div class="cd"><div id="cdFill"></div></div><span class="pxinfo" id="cdTxt">…</span></div><span class="pxinfo" id="pxPos"></span></div>
  <div class="pxwrap" id="pxwrap"><div class="pxbox" id="pxbox"><canvas id="pxc" width="${GRID}" height="${GRID}"></canvas><div class="pxgrid" id="pxgrid"></div></div></div>`;
@@ -711,7 +915,6 @@ function openPixel(){
  pixU.push(onChildAdded(q,sn=>{pxData[sn.key]=sn.val();draw(sn.key,sn.val())},e=>toast(fbErr(e))));
  pixU.push(onChildChanged(q,sn=>{pxData[sn.key]=sn.val();draw(sn.key,sn.val())}));
  bindPixel(cv);
- // mouse wheel zoom
  wrap.addEventListener('wheel',e=>{e.preventDefault();pxZoom=Math.max(2,Math.min(16,pxZoom+(e.deltaY<0?1:-1)));applyZoom()},{passive:false});
  pxInterval=setInterval(()=>{
    const ch=calcCharges();
@@ -722,6 +925,23 @@ function openPixel(){
    t.textContent=ch>=CHARGES_MAX?`Depo dolu (${CHARGES_MAX})`:`${ch} / ${CHARGES_MAX}`;
  },150);
  pixU.push(()=>{clearInterval(pxInterval);pxInterval=null;hideTip()});
+ document.addEventListener('keydown', e => {
+   if (e.code === 'Space' && view.type === 'pixel') {
+     e.preventDefault();
+     toggleBrushMode();
+   }
+ });
+}
+function toggleBrushMode() {
+  brushMode = !brushMode;
+  const btn = $('brushBtn');
+  if (btn) {
+    btn.style.background = brushMode ? 'var(--acc)' : '';
+    btn.style.color = brushMode ? '#fff' : '';
+  }
+  const ind = $('brushIndicator');
+  if (ind) ind.style.display = brushMode ? 'block' : 'none';
+  toast(brushMode ? '🖌️ Fırça modu AÇIK (Boşluk ile kapat)' : '🖌️ Fırça modu KAPALI');
 }
 function applyZoom(){const b=$('pxbox');if(!b)return;const w=GRID*pxZoom;b.style.width=b.style.height=w+'px';
  $('pxgrid').style.backgroundImage=pxZoom>=5?'linear-gradient(to right,rgba(0,0,0,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.12) 1px,transparent 1px)':'none';
@@ -736,15 +956,14 @@ function hideTip(){const t=$('pxtip');if(t)t.style.display='none'}
 async function paint(x,y){
  if(x<0||y<0||x>=GRID||y>=GRID)return;
  const ch=calcCharges();
- if(ch<1){toast('Depo boş. 10/dk dolar, max 100.',1800);return}
- // deduct 1 and update last
+ if(ch<1){toast('Depo boş. Her 5 dakikada 1 stok dolar, max 100.',1800);return}
  const newCh=ch-1;
  const prevCh=pxCharges,prevLast=pxLast;
  pxCharges=newCh;pxLast=sNow();
  const up={};
- up[`v57/pixelMeta/${me.pid}/charges`]=newCh;
- up[`v57/pixelMeta/${me.pid}/last`]=serverTimestamp();
- up[`v57/pixel/${x}_${y}`]={c:pxColor,pid:me.pid,t:serverTimestamp()};
+ up[`v58/pixelMeta/${me.pid}/charges`]=newCh;
+ up[`v58/pixelMeta/${me.pid}/last`]=serverTimestamp();
+ up[`v58/pixel/${x}_${y}`]={c:pxColor,pid:me.pid,t:serverTimestamp()};
  try{await update(ref(db),up)}catch(e){pxCharges=prevCh;pxLast=prevLast;toast(fbErr(e))}
 }
 function bindPixel(cv){
@@ -752,8 +971,26 @@ function bindPixel(cv){
  const cell=e=>{const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*GRID),Math.floor((e.clientY-r.top)/r.height*GRID)]};
  cv.addEventListener('contextmenu',e=>e.preventDefault());
  cv.addEventListener('pointerdown',e=>{if(e.button>0)return;down=true;long=false;sx=e.clientX;sy=e.clientY;const [x,y]=cell(e);
+  if (brushMode) {
+    // Fırça modunda tek tıkla boya
+    paint(x,y);
+    // sürükleme için down'ı true bırak ama long'u false yap
+    return;
+  }
   timer=setTimeout(()=>{long=true;showTip(x,y,e.clientX,e.clientY)},420)});
  cv.addEventListener('pointermove',e=>{const [x,y]=cell(e);const p=$('pxPos');if(p)p.textContent=`(${x}, ${y})`;
+  if (brushMode) {
+    const ind = $('brushIndicator');
+    if (ind && ind.style.display === 'block') {
+      ind.style.left = (e.clientX - 10) + 'px';
+      ind.style.top = (e.clientY - 10) + 'px';
+    }
+    if (down && !long) {
+      // fırça modunda sürükleyerek boya
+      paint(x,y);
+    }
+    return;
+  }
   if(down&&!long&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(timer);down=false}});
  const end=e=>{clearTimeout(timer);hideTip();if(down&&!long&&e.type==='pointerup'){const [x,y]=cell(e);paint(x,y)}down=false;long=false};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('pointerleave',end);
@@ -767,6 +1004,8 @@ const A={
  openChannel(t,e){if(e.target.closest('.gear'))return;if(t.dataset.id!==view.cid){view.cid=t.dataset.id;loadChannel(t.dataset.id)}else closeDrawers()},
  chSettings(t){channelModal(t.dataset.id)},
  newChannel(){channelModal(null)},
+ newVoiceChannel(){newVoiceChannelModal()},
+ createVoiceChannel,
  saveChannel(t){saveChannel(t.dataset.id)},
  async delChannel(t){
   const id=t.dataset.id;const c=curChannels[id];
@@ -776,7 +1015,7 @@ const A={
  newServer:newServerModal,createServer,serverSettings:serverSettingsModal,saveServer,
  showHelp,
  async deleteServer(){if(!confirm('Sunucu, odalar ve tüm mesajlar kalıcı olarak silinecek. Emin misin?'))return;const sid=view.sid;closeModal();goHome();
-  try{for(const k of ['messages','channels','bans','serverMembers','servers'])await remove(R(k+'/'+sid));toast('🗑️ Sunucu silindi')}catch(e){toast(fbErr(e))}},
+  try{for(const k of ['messages','channels','bans','serverMembers','servers','voiceStates'])await remove(R(k+'/'+sid));toast('🗑️ Sunucu silindi')}catch(e){toast(fbErr(e))}},
  async leaveServer(){if(!confirm('Sunucudan ayrılmak istediğine emin misin?'))return;try{await remove(R(`serverMembers/${view.sid}/${me.pid}`));closeModal()}catch(e){toast(fbErr(e))}},
  async unbanId(t){try{await remove(R(`bans/${view.sid}/${t.dataset.id}`));toast('✅ Ban kaldırıldı');setTimeout(serverSettingsModal,300)}catch(e){toast(fbErr(e))}},
  profile(t){profileModal(t.dataset.id)},
@@ -808,7 +1047,13 @@ const A={
   openModal(`<button class="x" data-a="closeModal">✕</button><h2>⚠️ Bilinmeyen link</h2><div class="sub">Bu link bilinen güvenilir sitelerden biri değil. <b>cengO sorumlu değildir.</b> Yine de açacak mısın?</div><div class="bio" style="word-break:break-all;color:var(--lkw)">${esc(u)}</div><div class="mact"><button class="btn ghost" data-a="closeModal">Vazgeç</button><button class="btn" style="background:#ca8a04" data-a="confirmOpen" data-u="${esc(u)}">Yine de aç</button></div>`)},
  confirmOpen(t){window.open(t.dataset.u,'_blank','noopener,noreferrer');closeModal()},
  pxColor(t){pxColor=+t.dataset.i;document.querySelectorAll('.pal button').forEach(b=>b.classList.toggle('on',+b.dataset.i===pxColor))},
- pxZoom(t){pxZoom=Math.max(2,Math.min(16,pxZoom+(+t.dataset.d)));applyZoom()}
+ pxZoom(t){pxZoom=Math.max(2,Math.min(16,pxZoom+(+t.dataset.d)));applyZoom()},
+ toggleBrush(){toggleBrushMode()},
+ // Voice actions
+ joinVoice, leaveVoice, toggleMic, toggleCam,
+ adminMute(t){adminMute(t.dataset.pid)},
+ adminCamOff(t){adminCamOff(t.dataset.pid)},
+ adminKick(t){adminKick(t.dataset.pid)},
 };
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');
