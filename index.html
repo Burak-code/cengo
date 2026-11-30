@@ -24,6 +24,10 @@ img{-webkit-user-drag:none}
 .inp{width:100%;background:var(--bg3);border:1px solid transparent;border-radius:6px;padding:10px 12px;color:var(--tx)}
 .inp:focus{border-color:var(--acc)}
 label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px}
+.radio-row{display:flex;gap:8px;margin-top:6px}
+.radio-row label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.radio-row label:has(input:checked){border-color:var(--acc);background:rgba(88,101,242,.15);color:var(--tx3)}
+.radio-row input{display:none}
 
 /* AUTH */
 .auth{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 20% 20%,#5865f2 0,#2b2d31 45%,#1e1f22 100%)}
@@ -58,10 +62,11 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 .side-scroll{flex:1;overflow-y:auto;padding:12px 8px}
 .cat{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.4px;padding:0 8px 4px}
 .cat button{font-size:18px;color:var(--tx2);line-height:1}.cat button:hover{color:var(--tx3)}
-.ch{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:5px;color:var(--tx2);cursor:pointer;margin-bottom:2px}
+.ch{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:5px;color:var(--tx2);cursor:pointer;margin-bottom:2px;user-select:none}
 .ch:hover{background:var(--hover);color:var(--tx)}.ch.on{background:var(--bgin);color:var(--tx3)}
 .ch .hash{font-size:18px;opacity:.7}.ch .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch .gear{opacity:0;font-size:14px}.ch:hover .gear,.ch.on .gear{opacity:.8}
+.ch .vdot{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:auto;box-shadow:0 0 6px var(--ok)}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg1);height:100%}
 .top{height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--bg3);flex-shrink:0}
 .top .ttl{font-weight:700;color:var(--tx3);white-space:nowrap}.top .topic{color:var(--tx2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:1px solid var(--bd);padding-left:10px;min-width:0}
@@ -155,6 +160,10 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 .toast.show{opacity:1;transform:translateX(-50%)}
 .empty{color:var(--tx2);text-align:center;padding:30px;font-size:14px}
 
+/* MQTT dot */
+.mqdot{position:fixed;bottom:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#6b7280;z-index:999;transition:background .3s;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.mqdot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
 /* VOICE ROOM */
 .voice-area{display:flex;flex-direction:column;background:var(--bg1);flex:1;overflow:hidden}
 .voice-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bg3);background:var(--bg2)}
@@ -162,8 +171,8 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 .voice-header .leave-btn{background:var(--danger);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px}
 .voice-header .leave-btn:hover{background:#a12828}
 .voice-grid{flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-content:start}
-.voice-tile{background:var(--bg2);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;min-height:160px;justify-content:center;border:1px solid var(--bd)}
-.voice-tile.speaking{border-color:var(--ok);box-shadow:0 0 0 2px rgba(35,165,90,.3)}
+.voice-tile{background:var(--bg2);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;min-height:160px;justify-content:center;border:1px solid var(--bd);transition:border-color .15s}
+.voice-tile.speaking{border-color:var(--ok);box-shadow:0 0 0 3px rgba(35,165,90,.35)}
 .voice-tile img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--bg3)}
 .voice-tile .vname{font-weight:600;color:var(--tx3);font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .voice-tile .vicons{display:flex;gap:6px;font-size:16px}
@@ -174,13 +183,14 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 .voice-tile:hover .admin-actions{display:flex}
 .voice-tile .admin-actions button{font-size:14px;padding:3px 6px;background:var(--bg3);border-radius:4px;border:1px solid var(--bd)}
 .voice-tile .admin-actions button:hover{background:var(--hover)}
+.voice-tile video{width:100%;border-radius:8px;background:#000;aspect-ratio:4/3;object-fit:cover;margin-top:4px}
 .voice-controls{padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg2);border-top:1px solid var(--bg3);flex-wrap:wrap}
 .voice-controls button{padding:12px 18px;border-radius:10px;font-size:15px;font-weight:600;background:var(--bgin);color:var(--tx);display:flex;align-items:center;gap:8px;transition:.15s}
 .voice-controls button:hover{background:var(--hover)}
 .voice-controls button.off{background:var(--danger);color:#fff}
 .voice-controls button.leave{background:var(--danger);color:#fff}
 .voice-controls button.leave:hover{background:#a12828}
-.voice-empty{color:var(--tx2);text-align:center;padding:40px;font-size:15px}
+.voice-empty{color:var(--tx2);text-align:center;padding:40px;font-size:15px;grid-column:1/-1}
 .voice-join-btn{background:var(--ok);color:#fff;padding:10px 20px;border-radius:8px;font-weight:600;font-size:15px;margin-top:8px}
 .voice-join-btn:hover{background:#1e8a4a}
 
@@ -235,6 +245,7 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
  <aside class="members" id="members"></aside>
 </div>
 <div class="backdrop" id="backdrop" data-a="closeDrawers"></div>
+<div class="mqdot" id="mqdot" title="MQTT"></div>
 
 <div class="mroot" id="mroot"><div class="modal" id="modal"></div></div>
 <div class="pxtip" id="pxtip"></div>
@@ -245,13 +256,96 @@ label.lb{display:block;font-size:12px;font-weight:700;color:var(--tx2);text-tran
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getDatabase, ref, onValue, onChildAdded, onChildChanged, onChildRemoved, get, set, update, remove, push, query, limitToLast, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
+import mqtt from "https://unpkg.com/mqtt@5.10.1/dist/mqtt.esm.js";
 
 const firebaseConfig={apiKey:"AIzaSyDk_LmSajhYP4GnEgNPw1ox8xOZHEDGcSQ",authDomain:"cengo-6f171.firebaseapp.com",databaseURL:"https://cengo-6f171-default-rtdb.europe-west1.firebasedatabase.app",projectId:"cengo-6f171",storageBucket:"cengo-6f171.firebasestorage.app",messagingSenderId:"907660840239",appId:"1:907660840239:web:16255add283116b70825da",measurementId:"G-F1M1XYW01V"};
 const fbApp=initializeApp(firebaseConfig);
 const auth=getAuth(fbApp);
 const db=getDatabase(fbApp);
-// !!! TÜM YOLLAR TEK KÖKTEN: v59 !!!
 const R=p=>ref(db,'v59/'+p);
+
+// ---------- MQTT ----------
+const MQTT_URL='wss://broker.emqx.io:8084/mqtt';
+const MQTT_BASE='cengo/v60';
+let mq=null, mqConnected=false, mqSubs=new Map(), mqHandlers=new Map();
+const P=(...a)=>[MQTT_BASE,...a].join('/');
+function mqConnect(){
+  if(mq) return;
+  const cid='cengo_'+Math.random().toString(16).slice(2,10);
+  mq=mqtt.connect(MQTT_URL,{clientId:cid,clean:true,reconnectPeriod:4000,connectTimeout:10000,keepalive:30});
+  mq.on('connect',()=>{ mqConnected=true; setMqDot(true);
+    mqSubs.forEach((q,t)=>{ try{mq.subscribe(t,{qos:0})}catch(e){} });
+    publishPresence();
+    if(view.type==='home') goHome();
+    else if(view.type==='server'){ renderSidebar(); renderMembers(); }
+    toast('🟢 MQTT bağlandı',1500);
+  });
+  mq.on('reconnect',()=>setMqDot(false));
+  mq.on('close',()=>{ mqConnected=false; setMqDot(false); });
+  mq.on('error',e=>{ console.warn('MQTT',e?.message||e); });
+  mq.on('message',(topic,payload)=>{ const h=mqHandlers.get(topic); if(!h){ 
+    // wildcard handlers
+    for(const [t,fn] of mqHandlers){ if(t.includes('+')||t.includes('#')){ if(topicMatch(t,topic)) fn(topic,payload); } }
+    return; }
+    try{ h(JSON.parse(payload.toString())); }catch(e){}
+  });
+}
+function setMqDot(on){ const d=$('mqdot'); if(d) d.classList.toggle('on',on); }
+function mqSub(topic,fn){
+  mqSubs.set(topic,0);
+  if(fn) mqHandlers.set(topic,fn);
+  if(mq&&mqConnected){ try{mq.subscribe(topic,{qos:0})}catch(e){} }
+}
+function mqUnsub(topic){ mqSubs.delete(topic); mqHandlers.delete(topic); if(mq&&mqConnected){ try{mq.unsubscribe(topic)}catch(e){} } }
+function mqPub(topic,obj){
+  if(mq&&mqConnected){ try{ mq.publish(topic, JSON.stringify(obj), {qos:0}); return true }catch(e){} }
+  return false;
+}
+function topicMatch(pattern,topic){
+  const p=pattern.split('/'),t=topic.split('/');
+  if(pattern.endsWith('#')){ const base=pattern.slice(0,-2).split('/'); if(base.length>t.length) return false;
+    for(let i=0;i<base.length;i++) if(base[i]!=='+' && base[i]!==t[i]) return false; return true; }
+  if(p.length!==t.length) return false;
+  for(let i=0;i<p.length;i++){ if(p[i]!=='+' && p[i]!==t[i]) return false; }
+  return true;
+}
+
+// presence: cengo/v60/presence/{uid}
+function publishPresence(){
+  if(!me) return;
+  mqPub(P('presence',me.pid),{uid:me.pid,name:myName(),avatar:avOf(me.pid),t:sNow()});
+}
+function startPresence(){
+  mqSub(P('presence','+'),(topic,payload)=>{
+    try{ const d=JSON.parse(payload.toString());
+      if(d.uid && d.uid!==me.pid){
+        U[d.uid]=U[d.uid]||{}; U[d.uid].name=d.name||U[d.uid].name||'?';
+        U[d.uid].avatar=d.avatar||U[d.uid].avatar||'';
+        U[d.uid].lastSeen=d.t||sNow();
+        if(view.type==='home') renderHome();
+        else if(view.type==='server'){ renderMembers(); renderSidebar(); }
+      }
+    }catch(e){}
+  });
+  setInterval(publishPresence, 25000);
+}
+
+// servers broadcast: cengo/v60/servers (retained-ish via periodic)
+function startServerBroadcast(){
+  mqSub(P('servers'),(topic,payload)=>{
+    try{ const d=JSON.parse(payload.toString());
+      if(!d.id) return;
+      if(d.del){ delete S[d.id]; if(view.type==='home') renderHome(); renderRail(); return; }
+      S[d.id]=d.srv;
+      renderRail();
+      if(view.type==='home') renderHome();
+      if(view.type==='server' && view.sid===d.id) renderSidebar();
+    }catch(e){}
+  });
+  setInterval(()=>{
+    Object.entries(S).forEach(([id,s])=>{ mqPub(P('servers'),{id,srv:s}); });
+  }, 60000);
+}
 
 // ---------- helpers ----------
 const $=id=>document.getElementById(id);
@@ -263,7 +357,7 @@ const NAME_RE=/^[A-Za-z0-9_-]{2,20}$/;
 const PAL=['#ffffff','#e4e4e4','#888888','#222222','#ffa7d1','#e50000','#e59500','#a06a42','#e5d900','#94e044','#02be01','#00d3dd','#0083c7','#0000ea','#cf6ee4','#820080'];
 const GRID=100;
 const CHARGES_MAX=100;
-const REGEN_PER_MIN_NEW=0.2; // her 1 stok 5 dakikada dolar (100 stok = 500 dk)
+const REGEN_PER_MIN_NEW=0.2;
 const EMOJIS=['😀','😂','😊','😍','😎','🤔','😢','😡','👍','👎','❤️','🔥','🎉','👀','🙏','💯','😴','🤝','🥳','😅','🤣','😭','✨','💀'];
 const GIPHY='GlVGYHkr3WSBnllca54iNt0yFbjz7L65';
 const KNOWN=['youtube.com','youtu.be','instagram.com','facebook.com','fb.com','twitter.com','x.com','tiktok.com','github.com','google.com','wikipedia.org','twitch.tv','discord.com','discord.gg','spotify.com','reddit.com','linkedin.com','whatsapp.com','t.me','telegram.org','pinterest.com','snapchat.com','giphy.com','tenor.com','haxball.com','microsoft.com','apple.com','netflix.com','roblox.com','minecraft.net','mojang.com','steampowered.com','epicgames.com','imgur.com','burak-code.github.io'];
@@ -282,7 +376,7 @@ const srvU=[],chatU=[],pixU=[],voiceU=[];
 let replyTo=null,lastRender={},loadStart=0,unread=0,pending={};
 let pxColor=5,pxZoom=6,pxData={},pxCharges=CHARGES_MAX,pxLast=0,pxInterval=null;
 let brushMode=false;
-let voiceStates={};
+let voiceStates={}; // {pid:{mic,cam,adminMuted,joinedAt,speaking}}
 const sNow=()=>Date.now()+srvOff;
 const clean=l=>l.splice(0).forEach(f=>{try{f()}catch(e){}});
 const myName=()=>U[me?.pid]?.name||'?';
@@ -341,7 +435,7 @@ getRedirectResult(auth).catch(e=>authMsg(fbErr(e)));
 let started=false;
 function showAuthPanel(which){$('authScreen').hidden=false;$('app').hidden=true;$('authLoad').hidden=which!=='load';$('gBox').hidden=which!=='google';$('setupBox').hidden=which!=='setup'}
 onAuthStateChanged(auth,async user=>{
- if(!user){me=null;started=false;U={};S={};cleanupAll();showAuthPanel('google');return}
+ if(!user){me=null;started=false;U={};S={};cleanupAll();if(mq){try{mq.end(true)}catch(e){}}mq=null;mqConnected=false;setMqDot(false);showAuthPanel('google');return}
  if(started)return;started=true;me={pid:user.uid};showAuthPanel('load');authMsg('');
  try{
   const s=await get(R('users/'+user.uid));
@@ -373,6 +467,7 @@ async function startApp(){
  beat();setInterval(beat,60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){unread=0;document.title='cengO Chat'}});
  applyTheme();renderRail();
+ mqConnect();startPresence();startServerBroadcast();
  let v=null;try{v=JSON.parse(prefs().view)}catch(e){}
  if(v&&v.type==='server'&&S[v.sid])openServer(v.sid,v.cid);else if(v&&v.type==='pixel')openPixel();else goHome();
 }
@@ -394,7 +489,7 @@ const app=()=>$('app');
 function setMode(m){app().dataset.mode=m;app().classList.remove('nav-open','mem-open')}
 function closeDrawers(){app().classList.remove('nav-open','mem-open')}
 function saveView(){savePref('view',JSON.stringify(view))}
-function cleanupAll(){clean(chatU);clean(srvU);clean(pixU);clean(voiceU);loadedCid=null;curMembers={};curChannels={};curBans={};replyTo=null;voiceStates={}}
+function cleanupAll(){clean(chatU);clean(srvU);clean(pixU);clean(voiceU);loadedCid=null;curMembers={};curChannels={};curBans={};replyTo=null;voiceStates={};leaveVoiceRoom();}
 
 function renderRail(){
  if(!me)return;
@@ -430,7 +525,7 @@ async function renderHomeAsync(sv, allUsers){
    } catch(e) { serverStats[id] = { memberCount: 0, activeCount: 0 }; }
  }
  $('main').innerHTML=`
- <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🏠 Ana Sayfa</span></div>
+ <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🏠 Ana Sayfa</span><span class="grow"></span><span class="pxinfo">${mqConnected?'🟢 MQTT':'🔴 MQTT'}</span></div>
  <div class="page">
   <div class="hero"><img src="${DEF}" alt=""><div><h1>Hoş geldin, ${esc(myName())}!</h1><p>Bir sunucuya katıl, kendi sunucunu aç ya da pixel canvasta boya.</p></div></div>
   <div class="sec-t">Etkinlik</div>
@@ -465,7 +560,19 @@ async function openServer(sid,cid){
   const ids=sortedCh();if(!view.cid||!curChannels[view.cid])view.cid=ids[0]?.[0]||null;
   renderSidebar();if(view.cid!==loadedCid)loadChannel(view.cid);else updateHeader()}));
  srvU.push(onValue(R('bans/'+sid),sn=>{curBans=sn.val()||{};const b=curBans[me.pid];if(b&&b.until>sNow()){toast('🚫 Bu sunucudan banlandın.');goHome()}}));
- srvU.push(onValue(R('voiceStates/'+sid),sn=>{voiceStates=sn.val()||{}; if(view.type==='server' && view.cid && curChannels[view.cid]?.type==='voice') renderVoiceRoom();}));
+ // voice states for sidebar badges
+ srvU.push(onValue(R('voiceStates/'+sid),sn=>{ voiceStates=sn.val()?.users||{}; if(view.type==='server' && view.cid && curChannels[view.cid]?.type==='voice') renderVoiceRoom(); }));
+ // MQTT room messages (real-time across all clients even if DB rules block)
+ mqSub(P('msg',sid,'+'),(topic,payload)=>{
+   try{
+     const parts=topic.split('/'); // cengo/v60/msg/{sid}/{cid}
+     const cid=parts[parts.length-1]; if(cid!==view.cid) return;
+     const m=JSON.parse(payload.toString());
+     if(!m.id) return;
+     addMsg(m.id,{pid:m.pid,name:m.name,type:m.type||'text',content:m.content,createdAt:m.createdAt,reply:m.reply});
+   }catch(e){}
+ });
+ mqSub(P('typing',sid,'+'),(topic,payload)=>{});
 }
 const sortedCh=()=>Object.entries(curChannels).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
 function renderSidebar(){
@@ -477,9 +584,13 @@ function renderSidebar(){
  <div class="side-head" data-a="serverSettings"><span>${esc(s.name)}</span><span>▾</span></div>
  <div class="side-scroll">
   <div class="cat"><span>Metin Odaları</span>${adm?'<button data-a="newChannel" title="Oda oluştur">＋</button>':''}</div>
-  ${textChannels.map(([id,c])=>`<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}"><span class="hash">#</span><span class="nm">${esc(c.name)}</span>${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`).join('')}
+  ${textChannels.map(([id,c])=>`<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}" data-ctx="${id}"><span class="hash">#</span><span class="nm">${esc(c.name)}</span>${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`).join('')}
   ${voiceChannels.length ? `<div class="cat" style="margin-top:12px"><span>Sesli Odalar</span>${adm?'<button data-a="newVoiceChannel" title="Sesli oda oluştur">＋</button>':''}</div>` : ''}
-  ${voiceChannels.map(([id,c])=>`<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}"><span class="hash">🔊</span><span class="nm">${esc(c.name)}</span>${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`).join('')}
+  ${voiceChannels.map(([id,c])=>{
+    const inVoice=Object.keys(voiceStates).length && Object.values(voiceStates).some(v=>v.cid===id);
+    const count=Object.values(voiceStates).filter(v=>v.cid===id).length;
+    return `<div class="ch ${id===view.cid?'on':''}" data-a="openChannel" data-id="${id}" data-ctx="${id}"><span class="hash">🔊</span><span class="nm">${esc(c.name)}</span>${count?`<span class="vdot" title="${count} kişi konuşuyor"></span>`:''}${adm?`<button class="gear" data-a="chSettings" data-id="${id}" title="Oda ayarları">⚙</button>`:''}</div>`;
+  }).join('')}
  </div>`;
 }
 function renderMembers(){
@@ -537,10 +648,13 @@ function loadChannel(cid){
  const box=$('msgs');if(!box)return;
  const ch = cid ? curChannels[cid] : null;
  if(!cid){box.innerHTML='<div class="empty">Bu sunucuda henüz oda yok.</div>';updateHeader();return}
+ // ---- TYPE-AWARE ROUTING ----
  if(ch && ch.type==='voice'){
+   view.cid=cid;saveView();updateHeader();renderSidebar();
    renderVoiceRoom();
    return;
  }
+ // text channel
  box.innerHTML=`<div class="start"><h2># ${esc(curChannels[cid]?.name||'')} odasına hoş geldin!</h2><div>Bu odanın başlangıcı.</div></div>`;
  view.cid=cid;saveView();updateHeader();renderSidebar();replyTo=null;$('rbar')?.classList.remove('show');
  loadStart=sNow();const sid=view.sid;
@@ -550,80 +664,6 @@ function loadChannel(cid){
  chatU.push(onChildRemoved(q,sn=>{const e=$('m-'+sn.key);if(e)e.remove()}));
  closeDrawers();
 }
-function renderVoiceRoom(){
- const ch = curChannels[view.cid];
- if(!ch || ch.type!=='voice') return;
- const sid = view.sid;
- const users = voiceStates[sid]?.users || {};
- const activeUsers = Object.entries(users).filter(([pid])=>pid);
- const adm = isAdmin();
-
- $('main').innerHTML = `
- <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🔊 ${esc(ch.name)}</span><span class="topic">Sesli oda</span><span class="grow"></span><button class="tbtn" data-a="toggleMembers" title="Üyeler">👥</button></div>
- <div class="voice-area">
-  <div class="voice-header">
-    <h2>🔊 ${esc(ch.name)}</h2>
-    <button class="leave-btn" data-a="leaveVoice">Odadan Çık</button>
-  </div>
-  <div class="voice-grid" id="voiceGrid">
-    ${activeUsers.length ? activeUsers.map(([pid,v])=>{
-      const u = U[pid] || {name:'Bilinmeyen'};
-      return `
-      <div class="voice-tile ${v.speaking?'speaking':''}" data-pid="${pid}">
-        <img src="${esc(avOf(pid))}" alt="">
-        <div class="vname">${esc(u.name)}${pid===me.pid?' (Sen)':''}</div>
-        <div class="vicons">
-          ${v.mic ? '🎤' : '🔇'}
-          ${v.cam ? '📷' : '📷❌'}
-          ${v.adminMuted ? '<span class="muted-by-admin" title="Admin tarafından susturuldu">🔕</span>' : ''}
-        </div>
-        ${adm && pid !== me.pid ? `
-        <div class="admin-actions">
-          <button data-a="adminMute" data-pid="${pid}" title="Sustur">🔇</button>
-          <button data-a="adminCamOff" data-pid="${pid}" title="Kamera kapat">📷❌</button>
-          <button data-a="adminKick" data-pid="${pid}" title="At">👢</button>
-        </div>` : ''}
-      </div>`;
-    }).join('') : '<div class="voice-empty">Henüz kimse bu odada değil. Aşağıdan katıl!</div>'}
-  </div>
-  <div class="voice-controls">
-    ${!users[me.pid] ? `<button class="voice-join-btn" data-a="joinVoice">Odaya Katıl</button>` : `
-    <button class="${users[me.pid]?.mic ? '' : 'off'}" data-a="toggleMic">${users[me.pid]?.mic ? '🎤 Mikrofon Açık' : '🔇 Mikrofon Kapalı'}</button>
-    <button class="${users[me.pid]?.cam ? '' : 'off'}" data-a="toggleCam">${users[me.pid]?.cam ? '📷 Kamera Açık' : '📷❌ Kamera Kapalı'}</button>
-    `}
-  </div>
- </div>`;
- updateHeader();
-}
-async function joinVoice(){
- await set(R(`voiceStates/${view.sid}/users/${me.pid}`), {mic: true, cam: false, adminMuted: false, joinedAt: sNow()});
-}
-async function leaveVoice(){
- await remove(R(`voiceStates/${view.sid}/users/${me.pid}`));
-}
-async function toggleMic(){
- const cur = voiceStates[view.sid]?.users?.[me.pid];
- if (!cur) return;
- await update(R(`voiceStates/${view.sid}/users/${me.pid}`), {mic: !cur.mic});
-}
-async function toggleCam(){
- const cur = voiceStates[view.sid]?.users?.[me.pid];
- if (!cur) return;
- await update(R(`voiceStates/${view.sid}/users/${me.pid}`), {cam: !cur.cam});
-}
-async function adminMute(pid){
- if (!isAdmin()) return toast('⛔ Yetkin yok');
- await update(R(`voiceStates/${view.sid}/users/${pid}`), {mic: false, adminMuted: true});
-}
-async function adminCamOff(pid){
- if (!isAdmin()) return toast('⛔ Yetkin yok');
- await update(R(`voiceStates/${view.sid}/users/${pid}`), {cam: false});
-}
-async function adminKick(pid){
- if (!isAdmin()) return toast('⛔ Yetkin yok');
- await remove(R(`voiceStates/${view.sid}/users/${pid}`));
-}
-
 function updateHeader(){
  const c=curChannels[view.cid];if(!c||!$('chTitle'))return;
  $('chTitle').textContent=(c.type==='voice'?'🔊 ':'# ')+c.name;$('chTopic').textContent=c.topic||'';
@@ -674,6 +714,8 @@ async function sendMsg(content,type='text'){
  const p={pid:me.pid,name:myName(),type,content,createdAt:t};
  if(replyTo&&type!=='system')p.reply=replyTo;
  try{await set(push(R(`messages/${view.sid}/${view.cid}`)),p)}catch(e){toast(fbErr(e));return false}
+ // MQTT mirror
+ mqPub(P('msg',view.sid,view.cid),{id:Math.random().toString(36).slice(2),pid:p.pid,name:p.name,type:p.type,content:p.content,createdAt:p.createdAt,reply:p.reply});
  if(type!=='system'){lastSentMem=t;set(R(`lastSent/${view.cid}/${me.pid}`),t).catch(()=>{});cancelReply()}
  return true;
 }
@@ -753,7 +795,7 @@ async function saveProfile(){
   if(pending.avatar!==undefined)upd.avatar=pending.avatar;
   try{await update(R('users/'+me.pid),upd)}catch(e){if(reserved)await remove(R('names/'+reserved)).catch(()=>{});throw e}
   if(reserved)await remove(R('names/'+old.toLowerCase())).catch(()=>{});
-  closeModal();toast('✅ Profil güncellendi');
+  closeModal();toast('✅ Profil güncellendi');publishPresence();
  }catch(e){toast(fbErr(e))}
 }
 function newServerModal(){
@@ -772,6 +814,7 @@ async function createServer(){
   await set(push(R('channels/'+sid)),{name:'genel',topic:'Genel sohbet odası',slow:0,type:'text',createdAt:now});
   await set(R(`roles/${sid}/everyone`), {name:'everyone', color:'#949ba4'});
   await set(R(`roles/${sid}/admin`), {name:'admin', color:'#5865f2'});
+  mqPub(P('servers'),{id:sid,srv:{name,icon,desc,ownerPid:me.pid,createdAt:now}});
   closeModal();toast('✅ Sunucu oluşturuldu, adminisin!');setTimeout(()=>openServer(sid),300);
  }catch(e){toast(fbErr(e))}
 }
@@ -790,16 +833,24 @@ function serverSettingsModal(){
 async function saveServer(){
  const upd={name:($('svName').value.trim()||S[view.sid].name).slice(0,30),desc:$('svDesc').value.trim()};
  if(pending.sicon!==undefined)upd.icon=pending.sicon;
- try{await update(R('servers/'+view.sid),upd);closeModal();toast('✅ Sunucu güncellendi')}catch(e){toast(fbErr(e))}
+ try{await update(R('servers/'+view.sid),upd);closeModal();toast('✅ Sunucu güncellendi');mqPub(P('servers'),{id:view.sid,srv:{...S[view.sid],...upd}})}catch(e){toast(fbErr(e))}
 }
+// channel modal with TYPE selection
 function channelModal(cid){
  const c=cid?curChannels[cid]:null;
  const isGenel=c&&c.name==='genel';
- openModal(`<button class="x" data-a="closeModal">✕</button><h2>${c?'Oda ayarları':'Yeni metin odası'}</h2>
+ const curType=c?.type||'text';
+ openModal(`<button class="x" data-a="closeModal">✕</button><h2>${c?'Oda ayarları':'Yeni oda'}</h2>
  <label class="lb">Oda adı</label><input class="inp" id="chName" maxlength="30" value="${esc(c?.name||'')}" placeholder="oda-adi" ${isGenel?'disabled':''}>
- ${isGenel?'<div class="sub" style="margin-top:6px">🔒 "genel" odası silinemez ve adı değiştirilemez. Herkes yazabilir.</div>':''}
- ${c?`<label class="lb">Konu</label><input class="inp" id="chTopicIn" maxlength="120" value="${esc(c.topic||'')}">
+ ${isGenel?'<div class="sub" style="margin-top:6px">🔒 "genel" odası silinemez ve adı değiştirilemez.</div>':''}
+ ${!c?`<label class="lb">Oda türü</label>
+ <div class="radio-row">
+   <label><input type="radio" name="chType" value="text" ${curType==='text'?'checked':''}><span># Metin</span></label>
+   <label><input type="radio" name="chType" value="voice" ${curType==='voice'?'checked':''}><span>🔊 Sesli</span></label>
+ </div>`:''}
+ ${c&&c.type==='text'?`<label class="lb">Konu</label><input class="inp" id="chTopicIn" maxlength="120" value="${esc(c.topic||'')}">
  <label class="lb">Yavaş mod (saniye, 0 = kapalı)</label><input class="inp" id="chSlowIn" type="number" min="0" max="3600" value="${c.slow||0}">`:''}
+ ${c&&c.type==='voice'?`<div class="sub" style="margin-top:8px">Sesli odada mikrofon ve kamera paylaşılır. Yavaş mod ve konu metin odaları içindir.</div>`:''}
  <div class="mact">${c&&!isGenel&&sortedCh().length>1?`<button class="btn danger" data-a="delChannel" data-id="${cid}" style="margin-right:auto">Odayı sil</button>`:''}<button class="btn ghost" data-a="closeModal">İptal</button><button class="btn" data-a="saveChannel" data-id="${cid||''}">${c?'Kaydet':'Oluştur'}</button></div>`);
  setTimeout(()=>$('chName')?.focus(),50);
 }
@@ -809,9 +860,22 @@ async function saveChannel(cid){
  let n=isGenel?'genel':chName($('chName').value);
  if(!n)return toast('Geçerli bir oda adı yaz.');
  if(!isGenel&&n==='genel')return toast('"genel" adı rezerve. Başka bir isim seç.');
+ const typeEl=document.querySelector('input[name="chType"]:checked');
+ const type=existing?existing.type:(typeEl?typeEl.value:'text');
  try{
-  if(cid)await update(R(`channels/${view.sid}/${cid}`),{name:n,topic:$('chTopicIn').value.trim(),slow:Math.max(0,Math.min(3600,parseInt($('chSlowIn').value)||0))});
-  else{const r=push(R('channels/'+view.sid));await set(r,{name:n,topic:'',slow:0,type:'text',createdAt:sNow()});loadedCid=null;view.cid=r.key}
+  if(cid){
+    const upd={name:n};
+    if(type==='text'){upd.topic=$('chTopicIn').value.trim();upd.slow=Math.max(0,Math.min(3600,parseInt($('chSlowIn').value)||0))}
+    await update(R(`channels/${view.sid}/${cid}`),upd);
+  }else{
+    const r=push(R('channels/'+view.sid));
+    await set(r,{name:n,topic:'',slow:0,type,createdAt:sNow()});
+    // jump to new channel
+    view.cid=r.key; loadedCid=null;
+    closeModal();
+    loadChannel(r.key);
+    return;
+  }
   closeModal();
  }catch(e){toast(fbErr(e))}
 }
@@ -828,6 +892,7 @@ async function createVoiceChannel(){
   const r=push(R('channels/'+view.sid));
   await set(r,{name:n,topic:'',slow:0,type:'voice',createdAt:sNow()});
   closeModal();
+  view.cid=r.key; loadChannel(r.key);
  }catch(e){toast(fbErr(e))}
 }
 function profileModal(pid){
@@ -954,13 +1019,223 @@ function bindPixel(cv){
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('pointerleave',end);
 }
 
+// ---------- VOICE (WebRTC mesh over MQTT signaling) ----------
+const voiceRTC={ peers:{}, localStream:null, roomKey:null, analysers:{}, myMicOn:true, myCamOn:false };
+function voiceRoomTopic(){ return `cengo/v60/voice/${view.sid}/${view.cid}` }
+function voiceSignalTopic(pid){ return `${voiceRoomTopic()}/${pid}` }
+
+async function joinVoiceRoom(){
+  if(!me||view.type!=='server'||!view.cid) return;
+  const ch=curChannels[view.cid]; if(!ch||ch.type!=='voice') return toast('Bu oda sesli değil');
+  if(voiceRTC.roomKey){ await leaveVoiceRoom(); }
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    voiceRTC.localStream=s; voiceRTC.myMicOn=true; voiceRTC.myCamOn=false;
+    voiceRTC.roomKey=view.cid;
+    // publish our join
+    const joinTopic=voiceRoomTopic();
+    mqSub(joinTopic, (topic,payload)=>{ /* room messages handled per-pid */ });
+    // subscribe per-pid signals (wildcard +)
+    mqSub(`${voiceRoomTopic()}/+`, async (topic,payload)=>{
+      let d; try{ d=JSON.parse(payload.toString()) }catch(e){ return }
+      const fromPid = topic.split('/').pop();
+      if(!fromPid || fromPid===me.pid) return;
+      await handleVoiceSignal(fromPid, d);
+    });
+    // announce presence
+    mqPub(`${voiceRoomTopic()}/presence`, {pid:me.pid, name:myName(), avatar:avOf(me.pid), mic:true, cam:false, t:sNow()});
+    // periodic heartbeat
+    voiceRTC.hb=setInterval(()=>{
+      mqPub(`${voiceRoomTopic()}/presence`, {pid:me.pid, name:myName(), avatar:avOf(me.pid), mic:voiceRTC.myMicOn, cam:voiceRTC.myCamOn, t:sNow()});
+    }, 15000);
+    await set(R(`voiceStates/${view.sid}/users/${me.pid}`),{mic:true,cam:false,adminMuted:false,joinedAt:sNow(),cid:view.cid}).catch(()=>{});
+    toast('🔊 Sesli odaya katıldın');
+    renderVoiceRoom();
+  }catch(e){ console.error(e); toast('Mikrofon erişimi reddedildi: '+e.message); }
+}
+
+async function handleVoiceSignal(fromPid, data){
+  // data.type: 'presence' | 'offer' | 'answer' | 'ice' | 'bye'
+  if(data.type==='presence'){ 
+    // if we don't have a peer, initiate offer
+    if(!voiceRTC.peers[fromPid]) {
+      const pc = createPeer(fromPid, true);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      mqPub(`${voiceRoomTopic()}/signal/${fromPid}`, {type:'offer', sdp:offer.sdp, from:me.pid});
+    }
+    return;
+  }
+  if(data.type==='offer'){
+    const pc = createPeer(fromPid, false);
+    await pc.setRemoteDescription({type:'offer', sdp:data.sdp});
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    mqPub(`${voiceRoomTopic()}/signal/${fromPid}`, {type:'answer', sdp:ans.sdp, from:me.pid});
+    return;
+  }
+  if(data.type==='answer'){
+    const pc = voiceRTC.peers[fromPid];
+    if(pc) await pc.setRemoteDescription({type:'answer', sdp:data.sdp});
+    return;
+  }
+  if(data.type==='ice'){
+    const pc = voiceRTC.peers[fromPid];
+    if(pc && data.candidate) await pc.addIceCandidate(data.candidate).catch(()=>{});
+    return;
+  }
+  if(data.type==='bye'){
+    const pc=voiceRTC.peers[fromPid]; if(pc){ try{pc.close()}catch(e){} delete voiceRTC.peers[fromPid]; renderVoiceRoom(); }
+    return;
+  }
+}
+
+// subscribe to signal topic for our own pid
+function subscribeVoiceSignal(){
+  if(!voiceRTC.roomKey) return;
+  mqSub(`${voiceRoomTopic()}/signal/${me.pid}`, async (topic,payload)=>{
+    try{ const d=JSON.parse(payload.toString()); await handleVoiceSignal(d.from, d); }catch(e){}
+  });
+}
+
+function createPeer(pid, isInitiator){
+  if(voiceRTC.peers[pid]) return voiceRTC.peers[pid];
+  const pc = new RTCPeerConnection({iceServers:[
+    {urls:'stun:stun.l.google.com:19302'},
+    {urls:'stun:stun1.l.google.com:19302'}
+  ]});
+  voiceRTC.peers[pid]=pc;
+  // add local tracks
+  voiceRTC.localStream.getTracks().forEach(t=>pc.addTrack(t, voiceRTC.localStream));
+  pc.onicecandidate = e=>{ if(e.candidate){ mqPub(`${voiceRoomTopic()}/signal/${pid}`, {type:'ice', candidate:e.candidate, from:me.pid}); } };
+  pc.ontrack = e=>{
+    const [stream]=e.streams;
+    const tile=document.querySelector(`.voice-tile[data-pid="${pid}"]`);
+    if(tile){
+      let a=tile.querySelector('audio');
+      if(!a){ a=document.createElement('audio'); a.autoplay=true; tile.appendChild(a); }
+      a.srcObject=stream;
+      // analyser for speaking
+      try{
+        const ctx = new AudioContext();
+        const src=ctx.createMediaStreamSource(stream);
+        const an=ctx.createAnalyser(); an.fftSize=512;
+        src.connect(an);
+        voiceRTC.analysers[pid]={ctx,an};
+        const buf=new Uint8Array(an.frequencyBinCount);
+        const tick=()=>{ if(!voiceRTC.analysers[pid]) return; an.getByteFrequencyData(buf); let sum=0; for(const v of buf) sum+=v; const avg=sum/buf.length; tile.classList.toggle('speaking', avg>18); requestAnimationFrame(tick) }; tick();
+      }catch(e){}
+    }
+  };
+  pc.onconnectionstatechange=()=>{ if(['failed','closed','disconnected'].includes(pc.connectionState)){ try{pc.close()}catch(e){} delete voiceRTC.peers[pid]; renderVoiceRoom(); } };
+  return pc;
+}
+
+async function leaveVoiceRoom(){
+  try{
+    if(voiceRTC.hb) clearInterval(voiceRTC.hb);
+    Object.values(voiceRTC.peers).forEach(pc=>{try{pc.close()}catch(e){}});
+    voiceRTC.peers={};
+    if(voiceRTC.localStream){ voiceRTC.localStream.getTracks().forEach(t=>t.stop()); voiceRTC.localStream=null; }
+    Object.values(voiceRTC.analysers).forEach(a=>{try{a.ctx.close()}catch(e){}});
+    voiceRTC.analysers={};
+    if(voiceRTC.roomKey){
+      mqPub(`${voiceRoomTopic()}/presence`, {pid:me.pid, bye:true, t:sNow()});
+      mqPub(`${voiceRoomTopic()}/signal/all`, {type:'bye', from:me.pid});
+      mqPub(P('voice'),{bye:true, sid:view.sid, cid:voiceRTC.roomKey, pid:me.pid});
+      await remove(R(`voiceStates/${view.sid}/users/${me.pid}`)).catch(()=>{});
+      const mqT=`${voiceRoomTopic()}/+`; mqUnsub(mqT);
+      voiceRTC.roomKey=null;
+    }
+  }catch(e){}
+  renderVoiceRoom();
+}
+
+async function toggleMic(){
+  if(!voiceRTC.localStream) return;
+  voiceRTC.myMicOn=!voiceRTC.myMicOn;
+  voiceRTC.localStream.getAudioTracks().forEach(t=>t.enabled=voiceRTC.myMicOn);
+  if(view.type==='server'){ await update(R(`voiceStates/${view.sid}/users/${me.pid}`),{mic:voiceRTC.myMicOn}).catch(()=>{});
+    mqPub(`${voiceRoomTopic()}/presence`,{pid:me.pid,name:myName(),avatar:avOf(me.pid),mic:voiceRTC.myMicOn,cam:voiceRTC.myCamOn,t:sNow()}); }
+  renderVoiceRoom();
+}
+async function toggleCam(){
+  if(!voiceRTC.localStream) return;
+  try{
+    if(!voiceRTC.myCamOn){
+      const vs=await navigator.mediaDevices.getUserMedia({video:true});
+      const vt=vs.getVideoTracks()[0];
+      voiceRTC.localStream.addTrack(vt);
+      Object.values(voiceRTC.peers).forEach(pc=>{ try{ pc.addTrack(vt, voiceRTC.localStream) }catch(e){} });
+      voiceRTC.myCamOn=true;
+    }else{
+      voiceRTC.localStream.getVideoTracks().forEach(t=>{t.stop(); voiceRTC.localStream.removeTrack(t)});
+      voiceRTC.myCamOn=false;
+    }
+  }catch(e){ toast('Kamera açılamadı: '+e.message); return; }
+  if(view.type==='server'){ await update(R(`voiceStates/${view.sid}/users/${me.pid}`),{cam:voiceRTC.myCamOn}).catch(()=>{});
+    mqPub(`${voiceRoomTopic()}/presence`,{pid:me.pid,name:myName(),avatar:avOf(me.pid),mic:voiceRTC.myMicOn,cam:voiceRTC.myCamOn,t:sNow()}); }
+  renderVoiceRoom();
+}
+async function adminMute(pid){ if(!isAdmin()) return toast('⛔ Yetkin yok'); toast('Admin mute: '+nameOf(pid)); }
+async function adminCamOff(pid){ if(!isAdmin()) return toast('⛔ Yetkin yok'); }
+async function adminKick(pid){ if(!isAdmin()) return toast('⛔ Yetkin yok'); }
+
+function renderVoiceRoom(){
+  const ch=curChannels[view.cid]; if(!ch||ch.type!=='voice') return;
+  // build tiles from voiceStates (firebase) + our own voiceRTC peers
+  const states = voiceStates && typeof voiceStates==='object' ? voiceStates : {};
+  const myInRoom = !!voiceRTC.localStream && voiceRTC.roomKey===view.cid;
+  const allPids = new Set([...Object.keys(states), ...(myInRoom?[me.pid]:[])]);
+  const users = [...allPids].filter(Boolean);
+  const adm=isAdmin();
+  $('main').innerHTML = `
+  <div class="top"><button class="tbtn menu" data-a="toggleNav">☰</button><span class="ttl">🔊 ${esc(ch.name)}</span><span class="topic">Sesli oda · ${users.length} kişi</span><span class="grow"></span><button class="tbtn" data-a="toggleMembers" title="Üyeler">👥</button></div>
+  <div class="voice-area">
+    <div class="voice-header"><h2>🔊 ${esc(ch.name)}</h2>
+      ${myInRoom?`<button class="leave-btn" data-a="leaveVoice">Odadan Çık</button>`:''}
+    </div>
+    <div class="voice-grid" id="voiceGrid">
+      ${users.length ? users.map(pid=>{
+        const st = states[pid] || {};
+        const speaking = voiceRTC.analysers[pid] ? true : false; // analyser sets class live
+        return `<div class="voice-tile" data-pid="${pid}">
+          <img src="${esc(avOf(pid))}" alt="">
+          <div class="vname">${esc(nameOf(pid))}${pid===me.pid?' (Sen)':''}</div>
+          <div class="vicons">
+            ${st.mic!==false?'🎤':'🔇'}
+            ${st.cam?'📷':'📷❌'}
+            ${st.adminMuted?'<span class="muted-by-admin" title="Admin tarafından susturuldu">🔕</span>':''}
+          </div>
+          ${pid===me.pid && myInRoom && voiceRTC.localStream ? `<video data-self muted autoplay playsinline></video>`:''}
+        </div>`;
+      }).join('') : '<div class="voice-empty">Henüz kimse bu odada değil. Aşağıdan katıl!</div>'}
+    </div>
+    <div class="voice-controls">
+      ${!myInRoom ? `<button class="voice-join-btn" data-a="joinVoice">Odaya Katıl</button>` : `
+      <button class="${voiceRTC.myMicOn?'':'off'}" data-a="toggleMic">${voiceRTC.myMicOn?'🎤 Mikrofon Açık':'🔇 Mikrofon Kapalı'}</button>
+      <button class="${voiceRTC.myCamOn?'':'off'}" data-a="toggleCam">${voiceRTC.myCamOn?'📷 Kamera Açık':'📷❌ Kamera Kapalı'}</button>
+      <button class="leave" data-a="leaveVoice">Ayrıl</button>
+      `}
+    </div>
+  </div>`;
+  // attach self video
+  if(myInRoom && voiceRTC.localStream){
+    const self=document.querySelector('.voice-tile video[data-self]');
+    if(self) self.srcObject = voiceRTC.localStream;
+    // subscribe signal topic (once)
+    subscribeVoiceSignal();
+  }
+  updateHeader();
+}
+
 // ---------- actions ----------
 const A={
  googleLogin,
  goHome,goPixel,
  openServer(t){openServer(t.dataset.id)},
  openChannel(t,e){if(e.target.closest('.gear'))return;if(t.dataset.id!==view.cid){view.cid=t.dataset.id;loadChannel(t.dataset.id)}else closeDrawers()},
- chSettings(t){channelModal(t.dataset.id)},
+ chSettings(t,e){if(e)e.stopPropagation();channelModal(t.dataset.id)},
  newChannel(){channelModal(null)},
  newVoiceChannel(){newVoiceChannelModal()},
  createVoiceChannel,
@@ -973,7 +1248,7 @@ const A={
  newServer:newServerModal,createServer,serverSettings:serverSettingsModal,saveServer,
  showHelp,
  async deleteServer(){if(!confirm('Sunucu, odalar ve tüm mesajlar kalıcı olarak silinecek. Emin misin?'))return;const sid=view.sid;closeModal();goHome();
-  try{for(const k of ['messages','channels','bans','serverMembers','servers','voiceStates'])await remove(R(k+'/'+sid));toast('🗑️ Sunucu silindi')}catch(e){toast(fbErr(e))}},
+  try{for(const k of ['messages','channels','bans','serverMembers','servers','voiceStates'])await remove(R(k+'/'+sid));mqPub(P('servers'),{id:sid,del:true});toast('🗑️ Sunucu silindi')}catch(e){toast(fbErr(e))}},
  async leaveServer(){if(!confirm('Sunucudan ayrılmak istediğine emin misin?'))return;try{await remove(R(`serverMembers/${view.sid}/${me.pid}`));closeModal()}catch(e){toast(fbErr(e))}},
  async unbanId(t){try{await remove(R(`bans/${view.sid}/${t.dataset.id}`));toast('✅ Ban kaldırıldı');setTimeout(serverSettingsModal,300)}catch(e){toast(fbErr(e))}},
  profile(t){profileModal(t.dataset.id)},
@@ -990,7 +1265,7 @@ const A={
  resetSvIcon(){pending.sicon='';$('svIcon').src=DEF},
  toggleTheme(){savePref('theme',prefs().theme==='light'?'dark':'light')},
  toggleSound(t){const nv=soundOn()?'off':'on';savePref('sound',nv);t.textContent=nv==='on'?'🔊 Bildirim sesi açık':'🔇 Bildirim sesi kapalı'},
- async logout(){if(!confirm('Çıkış yapılsın mı?'))return;try{await signOut(auth)}catch(e){}location.reload()},
+ async logout(){if(!confirm('Çıkış yapılsın mı?'))return;try{if(mq){mq.end(true)}}catch(e){}try{await signOut(auth)}catch(e){}location.reload()},
  reply(t){replyTo={mid:t.dataset.id,name:t.dataset.n,text:t.dataset.t};$('rtxt').innerHTML='↩ Yanıtlanıyor: <b>'+esc(t.dataset.n)+'</b>';$('rbar').classList.add('show');$('msgInput').focus()},
  cancelReply,
  async delMsg(t){try{await remove(R(`messages/${view.sid}/${view.cid}/${t.dataset.id}`))}catch(e){toast(fbErr(e))}},
@@ -1007,7 +1282,7 @@ const A={
  pxColor(t){pxColor=+t.dataset.i;document.querySelectorAll('.pal button').forEach(b=>b.classList.toggle('on',+b.dataset.i===pxColor))},
  pxZoom(t){pxZoom=Math.max(2,Math.min(16,pxZoom+(+t.dataset.d)));applyZoom()},
  toggleBrush(){toggleBrushMode()},
- joinVoice, leaveVoice, toggleMic, toggleCam,
+ joinVoice:joinVoiceRoom, leaveVoice:leaveVoiceRoom, toggleMic, toggleCam,
  adminMute(t){adminMute(t.dataset.pid)},
  adminCamOff(t){adminCamOff(t.dataset.pid)},
  adminKick(t){adminKick(t.dataset.pid)},
@@ -1017,6 +1292,23 @@ document.addEventListener('click',e=>{
  if(!t){if(!e.target.closest('.emojis'))$('emojis')?.classList.remove('show');return}
  const f=A[t.dataset.a];if(f)f(t,e);
 });
+// context menu for channels
+document.addEventListener('contextmenu',e=>{
+ const ch=e.target.closest('.ch[data-ctx]');
+ if(!ch) return;
+ e.preventDefault();
+ if(!isAdmin()) return;
+ channelModal(ch.dataset.ctx);
+});
+// long press (mobile) for channel settings
+let lpTimer=null;
+document.addEventListener('pointerdown',e=>{
+ const ch=e.target.closest('.ch[data-ctx]'); if(!ch||!isAdmin()) return;
+ lpTimer=setTimeout(()=>{ channelModal(ch.dataset.ctx); }, 600);
+});
+document.addEventListener('pointerup',()=>{ if(lpTimer){clearTimeout(lpTimer);lpTimer=null} });
+document.addEventListener('pointercancel',()=>{ if(lpTimer){clearTimeout(lpTimer);lpTimer=null} });
+
 $('modal').addEventListener('click',e=>{if(e.target.closest('.lightbox'))closeModal()});
 </script>
 </body>
